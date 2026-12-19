@@ -1,9 +1,8 @@
 {
- "version": "2.7.7",
+ "version": "2.8",
  "minShell": "2.6",
  "notes": [
-  "TV: açılıştaki ağır işler (liste yenileme, puanlar, IMDb) kumanda kullanılmadığı bir ana ertelendi; açılıştan sonra beklemeden gezinilebiliyor",
-  "TV’de liste en fazla 6 saatte bir kendiliğinden yenileniyor (Ayarlar’dan elle her zaman)",
-  "Kategori listesinde ve satırlarda kumandayla gezinme daha hızlı"
+  "Yeni: “Maçlar” — günün maç programı (LiveOnSat) ve her maçın listenizdeki yayıncı kanalları; tıklayınca kanal açılır",
+  "Türkçe yayınlar başta; önemli ligler / kanalı olanlar / hepsi filtreleri; canlı maçlar işaretli"
  ]
 }

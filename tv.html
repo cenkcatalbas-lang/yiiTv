@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<script id="hotld">(function(){try{var BUILT='2.7.7',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
+<script id="hotld">(function(){try{var BUILT='2.8',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
 function nw(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y}return false}
 if(!nw(v,BUILT))return;if(localStorage.getItem('evtv:hotboot')==='1'){localStorage.removeItem(K);localStorage.removeItem('evtv:hotboot');return}
 document.write('<plaintext style="display:none">');var r=indexedDB.open('evtv-hot',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};
@@ -51,6 +51,7 @@ header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:c
   <nav id="tabs" style="display:flex;gap:6px;flex-wrap:wrap"></nav>
   <input id="q" class="f" type="search" placeholder="Kanal ara…" autocomplete="off">
   <button class="btn f" data-act="phone" title="Telefondan yaz">Telefondan yaz</button>
+  <button class="btn f" data-act="matches">⚽ Maçlar</button>
   <button class="btn f" data-act="pick">Ne izlesem?</button>
   <button class="btn f" data-act="prof" id="profBtn"><span class="av"></span><span class="pn"></span></button>
   <button class="btn f" data-act="lock" id="lockBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span>Gizli</span></button>
@@ -199,6 +200,7 @@ html.av,html.av body,html.av #player{background:transparent!important}html.av #v
 #trF:has(.trq){aspect-ratio:auto;height:auto;background:none}.trq{padding:12px 4px;display:flex;gap:28px;align-items:center;justify-content:space-between;min-height:220px}.trq p{font-size:1.15em}.trqr{background:#fff;padding:10px;border-radius:12px;flex:0 0 auto}.trqr svg{display:block;width:220px;height:220px}
 html.tvperf .bulb{animation:none!important}html.tvperf #fx{image-rendering:auto;width:100vw;height:100vh}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--sbg,none);will-change:transform}
+#macB{max-height:68vh;overflow:auto;margin-top:8px}.mrow{display:flex;gap:18px;padding:12px 6px;border-bottom:1px solid var(--line)}.mrow.live{background:#e5091412}.mt{flex:0 0 120px;font-size:1.3em;font-weight:800;font-variant-numeric:tabular-nums}.mt .lv{display:block;font-size:.55em;color:#fff;background:var(--acc);border-radius:6px;padding:2px 6px;margin-top:4px;width:max-content}.mi{flex:1;min-width:0}.mi b{font-size:1.15em}.mi small{display:block;color:var(--dim);margin:2px 0 6px}.mch{min-height:38px;padding:6px 12px;font-size:.95em}
 #pctr,#ptools{display:none}
 #pmenu{position:absolute;z-index:6;min-width:240px;max-width:360px;max-height:55vh;overflow:auto;background:#141418f2;border:1px solid #fff2;border-radius:14px;padding:8px;box-shadow:0 12px 40px #000c}#pmenu[hidden]{display:none}#pmenu h5{margin:6px 10px 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#fff9}#pmenu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:#fff;font:inherit;font-size:16px;padding:10px 12px;border-radius:9px;cursor:pointer}#pmenu button:hover{background:#fff1}#pmenu button.on{font-weight:700}#pmenu i{width:18px;font-style:normal;color:var(--acc);text-align:center}#pmenu p{margin:4px 12px 8px;color:#fff9;font-size:14px}#ptools .pt.on{background:#fff;color:#111}
 html.mouse #pctr{display:flex;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);gap:clamp(24px,4.5vw,90px);align-items:center;z-index:4;transition:opacity .35s}
@@ -319,6 +321,7 @@ textarea.fld{min-height:110px;font-family:ui-monospace,Consolas,monospace;font-s
 <div class="layer" id="trkL"><div class="box"><h3>Altyazı, ses ve çeviri</h3><div id="trkTW"><h4>Altyazıyı Türkçeye çevir (İngilizce → Türkçe)</h4><div class="hrow" id="trkT"></div><p class="note">İnternetten indirilen İngilizce altyazı Google ile Türkçeye çevrilip gösterilir.</p></div><h4>Altyazı</h4><div class="hrow" id="trkS"></div><div id="trkOW" hidden><h4>İnternetten altyazı (OpenSubtitles)</h4><div class="hrow" id="trkO"></div><p class="note" id="osO"></p><p class="note" id="osS"></p><div id="osL"></div></div><h4>Ses dili</h4><div class="hrow" id="trkA"></div><div id="trkJW" hidden><h4>Jenerik atlama</h4><div class="hrow" id="trkJ"></div><p class="note" id="trkJn"></p></div><div id="trkMW"><h4>Harici oynatıcı</h4><div class="hrow"><button class="btn f" data-mpv="1">VLC ile aç</button></div><p class="note">Açılmayan ya da sesi gelmeyen film, dizi ve kanallar için. Kaldığınız yer ve internetten indirilen altyazı da aktarılır.</p></div><div class="hrow" style="margin-top:20px"><button class="btn pri f" data-act="close">Kapat</button></div></div></div>
 <div class="layer" id="mpvL"><div class="box" style="width:min(780px,100%)"><h3 id="mpvT"></h3><div id="mpvB"></div></div></div>
 <div class="layer" id="nxL"><div class="box"><p class="nxk">Sonraki bölüm</p><h3 id="nxE"></h3><p class="note" id="nxT"></p><div class="hrow"><button class="btn pri f" data-nx="go">Sonraki bölümü izle</button><button class="btn f" data-nx="no">Hayır, kalsın</button></div></div></div>
+<div class="layer" id="macL"><div class="box" style="width:min(1300px,96vw)"><h3>⚽ Bugünkü maçlar</h3><div class="hrow"><button class="btn f" data-macf="imp">Önemli ligler</button><button class="btn f" data-macf="mine">Kanalı olanlar</button><button class="btn f" data-macf="all">Hepsi</button><button class="btn f" data-act="macRe">Yenile</button><button class="btn f" data-act="macTz">Saat düzelt</button><button class="btn f" data-act="macDiag">?</button><button class="btn pri f" data-act="close">Kapat</button></div><p class="note" id="macS"></p><div id="macB"></div></div></div>
 <div class="layer" id="resL"><div class="box" style="width:min(560px,100%);text-align:center"><h3 id="resT"></h3><p class="note" id="resN"></p><div class="hrow" style="justify-content:center;margin-top:18px" id="resB"></div></div></div>
 <div class="layer" id="profL"><div class="box" style="width:min(980px,100%);text-align:center"><h3 style="font-size:34px;margin-bottom:22px">Kim izliyor?</h3><div id="profG"></div><p class="note" style="margin-top:18px">Profil eklemek ya da silmek için: Ayarlar → Profiller</p></div></div>
 <div class="layer" id="trL"><div class="box trbox"><p id="trT" class="note" style="margin:0 0 10px"></p><div id="trF"></div><div class="hrow" style="margin-top:14px"><button class="btn pri f" data-act="close" id="trC">Kapat</button><button class="btn f" id="trY" data-url="">YouTube’da aç</button></div></div></div>
@@ -3858,6 +3861,120 @@ function pcAct(k){
   else if(k==='mpv')mpvOpen();else if(k==='fs')fsToggle();
   if(k!=='mpv'&&!$('#player').hidden){osd();setTimeout(pcDraw,250)}
 }
+/* ---------- Maçlar: LiveOnSat günlük programı + listedeki kanallarla eşleştirme ----------
+   Sayfa düzenine bağlı kalmamak için sayfanın görünen yazısı satır satır okunur:
+   gün başlığı → maç satırı ("… Ev v Deplasman ST: 20:00") → altında yayıncı kanallar. */
+const LOS='https://www.liveonsat.com/2day.php';
+const LOS_IMP=/s[üu]per\s*lig|turkish|t[üu]rkiye|turkey|premier league|la\s?liga|laliga|serie a\b|bundesliga|ligue 1|champions league|europa league|conference league|uefa|world cup|fifa|euro 20|nations league|copa del rey|fa cup|efl cup|carabao|dfb|coppa italia|copa libertadores|super cup|supercopa|eredivisie|primeira liga|liga portugal/i;
+const CC={turkey:'tr','türkiye':'tr',turkiye:'tr',turk:'tr',uk:'uk','united kingdom':'uk',england:'uk',ireland:'ie',france:'fr',spain:'es','españa':'es',espana:'es',germany:'de',deutschland:'de',italy:'it',italia:'it',portugal:'pt',netherlands:'nl',nederland:'nl',holland:'nl',belgium:'be',belgie:'be',usa:'us',us:'us',canada:'ca',srbija:'rs',serbia:'rs',hrvatska:'hr',croatia:'hr',bosnia:'ba',bih:'ba',slovenija:'si',slovenia:'si',poland:'pl',polska:'pl',greece:'gr',romania:'ro',bulgaria:'bg',hungary:'hu',czech:'cz',slovakia:'sk',austria:'at','österreich':'at',switzerland:'ch',schweiz:'ch',sweden:'se',sverige:'se',norway:'no',norge:'no',denmark:'dk',danmark:'dk',finland:'fi',russia:'ru',ukraine:'ua',albania:'al',arabia:'ar',mena:'ar',arab:'ar',africa:'za',brazil:'br',brasil:'br',mexico:'mx','méxico':'mx',argentina:'ag',australia:'au',india:'in',israel:'il',cyprus:'cy',kibris:'cy',azerbaijan:'az',georgia:'ge',kazakhstan:'kz',latino:'la',latam:'la'};
+const CHNOISE=/\b(hd|fhd|uhd|4k|sd|hevc|h265|tv|live|online|app|channel|the|geo|r|backup|yedek|raw|vip|plus|new|max|\d{3,4}p)\b/g;
+function chTok(n){
+  let t=String(n||'').toLocaleLowerCase('tr').replace(/\[[^\]]*\]|\([^)]*\)|📺/g,' ').replace(/[|:/\\_\-.,+*#!'"’]/g,' ');
+  let cc='';for(const k in CC){const re=new RegExp('(^|\\s)'+k.replace(/\s/g,'\\s')+'(\\s|$)');if(re.test(t)){cc=cc||CC[k];t=t.replace(re,' ')}}
+  t=t.replace(CHNOISE,' ').replace(/[^\p{L}\p{N} ]/gu,' ');
+  const tok=t.split(/\s+/).filter(Boolean);return{tok,cc};
+}
+let losIdx=null,losIdxFor=null;
+function losIndex(){
+  if(losIdx&&losIdxFor===channels)return losIdx;
+  const map=new Map();
+  for(const c of channels){if(c.kind!=='tv'||!ok(c))continue;
+    const pre=(String(c.name).match(/^\s*[\[(|]?\s*([a-z]{2,3})\s*[\])|:\-]/i)||[])[1]||(String(c.group||'').match(/^\s*[\[(|]?\s*([a-z]{2,3})\b/i)||[])[1]||'';
+    const {tok,cc}=chTok(c.name);c._lt=new Set(tok);c._lc=(cc||pre).toLowerCase();
+    for(const w of c._lt){let a=map.get(w);if(!a)map.set(w,a=[]);a.push(c)}}
+  losIdx=map;losIdxFor=channels;return map;
+}
+function losMatch(name){
+  const {tok,cc}=chTok(name);if(!tok.length)return[];
+  const m=losIndex(),nums=tok.filter(w=>/^\d+$/.test(w));
+  let base=null;for(const w of tok){const a=m.get(w);if(!a)return[];if(!base||a.length<base.length)base=a}
+  const out=[];
+  for(const c of base){if(!tok.every(w=>c._lt.has(w)))continue;
+    const cn=[...c._lt].filter(w=>/^\d+$/.test(w));if(cn.length!==nums.length||!nums.every(n=>c._lt.has(n)))continue;
+    if(cc&&c._lc&&c._lc!==cc)continue;   /* yayıncı ülkesi belliyse başka ülkenin aynı adlı kanalını alma (beIN Türkiye ≠ beIN Fransa) */
+    let sc=10-(c._lt.size-tok.length);if(cc&&c._lc===cc)sc+=6;if(c._lc==='tr')sc+=1;out.push([sc,c])}
+  return out.sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1]);
+}
+function losText(html){
+  const d=new DOMParser().parseFromString(html,'text/html');
+  d.querySelectorAll('script,style,noscript,iframe,img,link,meta,object,embed,svg').forEach(e=>e.remove());
+  d.querySelectorAll('*').forEach(e=>{for(const a of [...e.attributes])if(/^on|^style$|^src|href/i.test(a.name))e.removeAttribute(a.name)});
+  const box=document.createElement('div');box.style.cssText='position:fixed;left:-30000px;top:0;width:1400px;opacity:0;pointer-events:none;white-space:normal';  /* görünmez ama yerleşimi hesaplansın (innerText satırları için) */
+  while(d.body&&d.body.firstChild)box.appendChild(d.body.firstChild);
+  document.body.appendChild(box);const t=box.innerText;box.remove();
+  return t.split(/\n|\t/).map(x=>x.replace(/\s+/g,' ').trim()).filter(Boolean);
+}
+const MON={january:0,february:1,march:2,april:3,may:4,june:5,july:6,august:7,september:8,october:9,november:10,december:11};
+const COMPRE=/(league|liga|\blig\b|cup|copa|coppa|coupe|pokal|serie|bundesliga|ligue|championship|division|trophy|week \d|round|kupa|uefa|fifa|friendl|qualif|super|primera|eredivisie|ekstraklasa|\bnba\b|euroleague|grand prix|open\b|masters|atp|wta|nfl|nhl|mlb|ufc|boxing)/i;
+const NOTCH=/(sport|\btv\b|\bhd\b|channel|\bapp\b|online|📺|bein|sky|dazn|espn|eurosport|arena|canal|movistar|tnt|fox|nova|premier sports|\$|geo\/r)/i;
+function losParse(lines){
+  const out=[];let day=null,cur=null,lastComp='';const now=new Date();
+  for(let i=0;i<lines.length;i++){const L=lines[i];
+    const dm=L.match(/^(?:mon|tues|wednes|thurs|fri|satur|sun)day,?\s+(\d{1,2})(?:st|nd|rd|th)?\s+([a-z]+)/i);
+    if(dm&&MON[dm[2].toLowerCase()]!=null){let y=now.getFullYear();const mo=MON[dm[2].toLowerCase()];if(mo<now.getMonth()-6)y++;else if(mo>now.getMonth()+6)y--;day={y,m:mo,d:+dm[1]};cur=null;continue}
+    const st=L.match(/^(.*?)\s*ST:\s*(\d{1,2}):(\d{2})\s*$/i)||L.match(/^(.*?)\s*ST:\s*(\d{1,2}):(\d{2})/i);
+    if(st){
+      let title=st[1].trim();
+      let ti=i;if(!/\sv\s/i.test(title)&&i>0&&/\sv\s/i.test(lines[i-1])){title=lines[i-1];ti=i-1}
+      let live='';const sc=title.match(/^\[(\d+\s*-\s*\d+)\]\s*/);if(sc){live=sc[1];title=title.slice(sc[0].length)}
+      let comp='',teams=title;
+      const cm=title.match(/^(.+?)\s+-\s+(?:(?:week|matchday|round|group|leg|game)\s*\S+|[^-]*?(?:round|final|stage|play-?offs?))[,\s]+(.+?\s+v\s+.+)$/i)||title.match(/^(.+?)\s+-\s+(.+?\s+v\s+.+)$/i);
+      if(cm){comp=cm[1];teams=cm[2]}
+      if(!comp&&ti>0){const pl=lines[ti-1];if(pl&&!/ST:\s*\d/i.test(pl)&&!/\sv\s/i.test(pl)&&(COMPRE.test(pl)||/\s-\s(week|round|matchday)/i.test(pl))&&!NOTCH.test(pl)){comp=pl;if(cur&&cur.ch.length&&cur.ch[cur.ch.length-1]===pl)cur.ch.pop()}}
+      comp=comp.replace(/\s+-\s+(?:week|matchday|round|game)\s*\d+.*$/i,'').trim();
+      if(!comp)comp=lastComp;lastComp=comp;
+      cur={comp,teams:teams.replace(/\s+v\s+/i,' – '),h:+st[2],mi:+st[3],day,live,ch:[]};out.push(cur);continue}
+    if(cur&&L.length<70&&!/^(timezone|last updated|copyright|don'?t ask|home|daily listings)/i.test(L)&&!/ v /i.test(L))cur.ch.push(L.replace(/\s*📺\s*/g,' ').trim());
+  }
+  return out;
+}
+/* "ST" saati sitenin varsayılan saatidir (İngiltere saati varsayılır); Ayarlar'dan ±saat düzeltilebilir */
+function losWhen(x){
+  const d=x.day||(()=>{const n=new Date();return{y:n.getFullYear(),m:n.getMonth(),d:n.getDate()}})();
+  let ms=Date.UTC(d.y,d.m,d.d,x.h,x.mi);
+  try{const p=new Intl.DateTimeFormat('en-GB',{timeZone:'Europe/London',hour:'2-digit',hour12:false,day:'2-digit'}).formatToParts(new Date(ms));const lh=+p.find(q=>q.type==='hour').value%24;const diff=((lh-new Date(ms).getUTCHours())+24)%24;ms-=(diff>12?diff-24:diff)*3600e3}catch(e){}
+  return new Date(ms+(+store.get('losoff',0)||0)*3600e3);
+}
+let losData=null,losAt=0,losErr='',losLines=[],losFilter=store.get('losf','imp');
+async function losLoad(force){
+  if(!force&&losData&&Date.now()-losAt<30*60e3)return;
+  losErr='';$('#macS').textContent='Maç programı okunuyor…';
+  try{
+    const r=await fetchT(LOS+'?t='+Date.now(),25000);
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    const buf=await r.arrayBuffer();let html=new TextDecoder('utf-8').decode(buf);if((html.match(/\ufffd/g)||[]).length>5)html=new TextDecoder('windows-1252').decode(buf);
+    if(/your request was blocked|access denied|captcha/i.test(html.slice(0,3000)))throw new Error('site isteği engelledi');
+    losLines=losText(html);const list=losParse(losLines);
+    if(!list.length)throw new Error('sayfada maç bulunamadı (düzen değişmiş olabilir)');
+    for(const x of list){x.when=losWhen(x);const seen=new Set();x.mine=[];
+      for(const n of x.ch){for(const c of losMatch(n)){if(!seen.has(c.url)){seen.add(c.url);x.mine.push({c,from:n,tr:c._lc==='tr'})}}}
+      x.mine.sort((a,b)=>(b.tr-a.tr));x.imp=LOS_IMP.test(x.comp+' '+x.teams)}
+    losData=list;losAt=Date.now();
+  }catch(e){losErr=String(e&&e.message||e);if(/Failed to fetch|NetworkError|Load failed|abort/i.test(losErr))losErr=hotKind()?'siteye bağlanılamadı':'tarayıcı sürümünde site okunamıyor (Windows, Samsung ya da Android TV sürümünü kullanın)'}
+}
+function macDraw(){
+  const B=$('#macB');if(!B)return;
+  document.querySelectorAll('[data-macf]').forEach(b=>b.classList.toggle('on',b.dataset.macf===losFilter));
+  if(losErr){$('#macS').textContent='Okunamadı: '+losErr;B.innerHTML='';return}
+  if(!losData){B.innerHTML='';return}
+  const now=Date.now();
+  let l=losData.filter(x=>x.when.getTime()>now-150*60e3);
+  if(losFilter==='imp')l=l.filter(x=>x.imp&&x.mine.length);else if(losFilter==='mine')l=l.filter(x=>x.mine.length);
+  l.sort((a,b)=>a.when-b.when);
+  const fm=d=>d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),dd=d=>{const t=new Date();return d.toDateString()===t.toDateString()?'':d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})+' '};
+  $('#macS').textContent=`${l.length} maç · ${losData.filter(x=>x.mine.length).length} maçın kanalı listenizde · kaynak: LiveOnSat (${fm(new Date(losAt))})`;
+  window.__macCh=[];
+  B.innerHTML=l.length?l.map(x=>{
+    const on=x.live||(x.when.getTime()<=now&&x.when.getTime()>now-120*60e3);
+    const chips=x.mine.slice(0,5).map(m=>{window.__macCh.push(m.c);return `<button class="btn f mch" data-mch="${window.__macCh.length-1}" title="${esc(m.from)}">${m.tr?'🇹🇷 ':''}${esc(m.c.name)}</button>`}).join('');
+    return `<div class="mrow${on?' live':''}"><div class="mt">${dd(x.when)}${fm(x.when)}${on?'<span class="lv">CANLI'+(x.live?' '+esc(x.live):'')+'</span>':''}</div><div class="mi"><b>${esc(x.teams)}</b><small>${esc(x.comp)}${x.mine.length>5?' · +'+(x.mine.length-5)+' kanal daha':''}${!x.mine.length?' · listenizde yayıncı kanal bulunamadı ('+x.ch.length+' yayıncı)':''}</small><div class="hrow">${chips}</div></div></div>`}).join('')
+   :`<p class="note">${losFilter==='imp'?'Önemli liglerde listenizdeki kanallarda maç bulunamadı. “Kanalı olanlar” ya da “Hepsi”ni deneyin.':'Gösterilecek maç yok.'}</p>`;
+}
+async function openMatches(force){
+  openLayer('#macL');macDraw();await losLoad(force);macDraw();
+  setTimeout(()=>($('#macB .mch')||$('#macL .f'))?.focus(),60);
+}
+function macDiag(){$('#macB').innerHTML='<p class="note">Sitenin okunan ilk satırları (sorun bildirirken bu ekranın fotoğrafını gönderin):</p><pre style="white-space:pre-wrap;font-size:13px;max-height:55vh;overflow:auto">'+esc(losLines.slice(0,80).join('\n')||'(boş)')+'</pre>'}
 /* ---------- Jenerik / özet atlama (TheIntroDB + kendi işaretleriniz) ---------- */
 const TIDB='https://api.theintrodb.org/v4/media';
 let segs=[],segFor='',creditsAt=0,skipShown=null,skipDone='',segStat='';
@@ -4070,6 +4187,8 @@ const acts={
     ['m3u','src','favs','recent','words','pin','posters','tvmaze','sort','autoupd','updAt','trcache','subauto','livetr','hlsbad','pos','zoom','ratings','season','tmdb','tmdbc','omdb','imdb','imdbt','imdbb','profiles','prof','imdbv','mascot','special','ntopic','xinfo','trch','startfull','osuser','ospass','ostok','intro','tidb','autoskip'].forEach(k=>{try{localStorage.removeItem('evtv:'+k)}catch(e){}});idb.del('m3u');idb.del('ratings');ratings={f:{},s:{}};ratAt=0;
     channels=[];index();raw='';favs=new Set();recent=[];unlocked=false;heroC=null;b.dataset.sure='';b.textContent='Listeyi ve ayarları sil';closeLayer();render()},
   backS:()=>{const s=openS;openS=null;heroC=s;render();$(`[data-k="s${s&&s.id}"]`)?.focus()},
+  matches:()=>openMatches(false),macRe:()=>openMatches(true),macDiag:()=>macDiag(),
+  macTz:()=>{const v=((+store.get('losoff',0)||0)+1+4)%9-4;store.set('losoff',v);if(losData)for(const x of losData)x.when=losWhen(x);macDraw();toast('Saat düzeltmesi: '+(v>0?'+':'')+v+' saat')},
   playHero:()=>play(heroC),trailer:()=>trailer(heroC),pick:()=>openPick(),again:()=>lastPick&&pick(lastPick.kind,lastPick.genre),phone:()=>openPhone(),favHero:()=>{toggleFav(heroC);hero(heroC)}
 };
 document.addEventListener('click',e=>{
@@ -4090,6 +4209,8 @@ document.addEventListener('click',e=>{
   const rs=e.target.closest('[data-res]');if(rs){const c=pendingRes,p=c&&posMap[c.url];pendingRes=null;closeLayer();doPlay(c,rs.dataset.res==='1'&&p?p.t:0);return}
   {const pm=e.target.closest('[data-pm]');if(pm){pmPick(pm.dataset.pm);return}if(!e.target.closest('#pmenu')&&!e.target.closest('#ptools [data-pt="sub"],#ptools [data-pt="aud"],#ptools [data-pt="spd"]'))pmClose()}
   {const pcb=e.target.closest('[data-pc],[data-pt]');if(pcb&&pcb.closest('#player')){pcAct(pcb.dataset.pc||pcb.dataset.pt);return}}
+  {const mc=e.target.closest('[data-mch]');if(mc){const c=(window.__macCh||[])[+mc.dataset.mch];if(c){closeLayer();play(c)}return}
+   const mf=e.target.closest('[data-macf]');if(mf){losFilter=mf.dataset.macf;store.set('losf',losFilter);macDraw();mf.focus();return}}
   if(e.target.closest('#pnext')){nxGo();return}
   if(e.target.closest('#skipB')){doSkip();return}
   const im=e.target.closest('[data-intro]');if(im){const a=im.dataset.intro;if(a==='a'){store.set('autoskip',!(store.get('autoskip',false)===true));openTracks();$('[data-intro="a"]')?.focus()}else{markIntro(a);$(`[data-intro="${a==='x'?'s':a}"]`)?.focus()}return}
@@ -4233,7 +4354,8 @@ function profList(){
   const el=$('#profList');if(!el)return;
   el.innerHTML=profiles().map(p=>`<div class="prow"><span class="pav sm" style="background:${PCOL[p.id%PCOL.length]}">${esc((p.name[0]||'?').toLocaleUpperCase('tr'))}</span><b>${esc(p.name)}</b>${p.kids?' <small>(çocuk)</small>':''}${p.id===curProf?' <small>· açık</small>':''}${p.id?`<button class="btn f" data-pdel="${p.id}" style="margin-left:auto">Sil</button>`:''}</div>`).join('');
 }
-const VERSION='2.7.7',CHANGES=[
+const VERSION='2.8',CHANGES=[
+  ['2.8','19 Aralık 2026',['Yeni: “Maçlar” — günün maç programı (LiveOnSat) ve her maçın listenizdeki yayıncı kanalları; tıklayınca kanal açılır','Türkçe yayınlar başta; önemli ligler / kanalı olanlar / hepsi filtreleri; canlı maçlar işaretli']],
   ['2.7.7','19 Aralık 2026',['TV: açılıştaki ağır işler (liste yenileme, puanlar, IMDb) kumanda kullanılmadığı bir ana ertelendi; açılıştan sonra beklemeden gezinilebiliyor','TV’de liste en fazla 6 saatte bir kendiliğinden yenileniyor (Ayarlar’dan elle her zaman)','Kategori listesinde ve satırlarda kumandayla gezinme daha hızlı']],
   ['2.7.6','19 Aralık 2026',['Samsung TV: adında boşluk ya da Türkçe karakter olan film/bölüm linkleri artık açılıyor']],
   ['2.7.5','19 Aralık 2026',['Tema arka planı ayrı katmanda: kaydırma TV’de çok daha akıcı','“Yağan efektler (kar, yaprak…)” seçeneği; TV’de varsayılan kapalı, tema renkleri ve karakter kalır']],
