@@ -1,8 +1,9 @@
 {
- "version": "2.7.2",
+ "version": "2.7.3",
  "minShell": "2.6",
  "notes": [
-  "Kumandayla üst sekmelerde ve Ayarlar’da (M3U metni dahil) yazı kutularında takılma düzeltildi",
-  "TV’de yazı kutularında ekran klavyesi artık OK’a basınca açılıyor"
+  "“Güncellemeleri denetle” düğmesi her zaman çalışıyor; sonucu ekranda yazıyor",
+  "Güncellemeler yarım saatte bir denetleniyor; bir şey izlenmiyorsa 3 dakika sonra kendiliğinden geçiliyor",
+  "YiiTv logosunun altında sürüm numarası"
  ]
 }

@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<script id="hotld">(function(){try{var BUILT='2.7.2',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
+<script id="hotld">(function(){try{var BUILT='2.7.3',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
 function nw(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y}return false}
 if(!nw(v,BUILT))return;if(localStorage.getItem('evtv:hotboot')==='1'){localStorage.removeItem(K);localStorage.removeItem('evtv:hotboot');return}
 document.write('<plaintext style="display:none">');var r=indexedDB.open('evtv-hot',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};
@@ -41,14 +41,14 @@ html.av,html.av body,html.av #player{background:transparent!important}html.av #v
 <div id="app">
 <style>
 header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:14px max(4vw,16px);background:linear-gradient(#0b0b10f5 60%,#0b0b1000)}
-.logo{font-weight:800;font-size:28px;letter-spacing:-.02em;color:var(--acc);margin-right:8px}
+.logo{font-weight:800;font-size:28px;letter-spacing:-.02em;color:var(--acc);margin-right:8px;display:flex;flex-direction:column;line-height:1}.logo small{font-size:12px;font-weight:600;color:var(--dim);letter-spacing:.04em;margin-top:3px}
 #q{flex:1 1 200px;max-width:340px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:#0008;padding:0 14px;font-size:16px}
 .clock{margin-left:auto;color:var(--dim);font-variant-numeric:tabular-nums;font-size:20px}
 </style>
 <header>
   <div id="garl" aria-hidden="true"></div>
   <img id="mascot" alt="" hidden>
-  <span class="logo">YiiTv</span>
+  <span class="logo">YiiTv<small id="logoV"></small></span>
   <nav id="tabs" style="display:flex;gap:6px;flex-wrap:wrap"></nav>
   <input id="q" class="f" type="search" placeholder="Kanal ara…" autocomplete="off">
   <button class="btn f" data-act="phone" title="Telefondan yaz">Telefondan yaz</button>
@@ -4202,7 +4202,8 @@ function profList(){
   const el=$('#profList');if(!el)return;
   el.innerHTML=profiles().map(p=>`<div class="prow"><span class="pav sm" style="background:${PCOL[p.id%PCOL.length]}">${esc((p.name[0]||'?').toLocaleUpperCase('tr'))}</span><b>${esc(p.name)}</b>${p.kids?' <small>(çocuk)</small>':''}${p.id===curProf?' <small>· açık</small>':''}${p.id?`<button class="btn f" data-pdel="${p.id}" style="margin-left:auto">Sil</button>`:''}</div>`).join('');
 }
-const VERSION='2.7.2',CHANGES=[
+const VERSION='2.7.3',CHANGES=[
+  ['2.7.3','19 Aralık 2026',['“Güncellemeleri denetle” düğmesi her zaman çalışıyor; sonucu ekranda yazıyor','Güncellemeler yarım saatte bir denetleniyor; bir şey izlenmiyorsa 3 dakika sonra kendiliğinden geçiliyor','YiiTv logosunun altında sürüm numarası']],
   ['2.7.2','19 Aralık 2026',['Kumandayla üst sekmelerde ve Ayarlar’da (M3U metni dahil) yazı kutularında takılma düzeltildi','TV’de yazı kutularında ekran klavyesi artık OK’a basınca açılıyor']],
   ['2.7','16 Aralık 2026',['Otomatik güncelleme: Samsung TV, Android TV ve Windows sürümleri yeni sürümü kendiliğinden indirir, yeniden kurulum gerekmez','Ayarlar → Sürüm: “Güncellemeleri denetle”']],
   ['2.6','16 Aralık 2026',['Windows sürümünde dublaj (ses dili) seçimi; tarayıcıda seçilemiyorsa VLC’ye yönlendirme','Android TV: film ve dizilerde TV’nin kendi oynatıcısı; dublaj (ses dili) ve gömülü altyazı seçimi, AC3/DTS ses','Android TV / Google TV sürümü (TCL vb.): kumanda tuşları, VLC for Android ile açma, fragmanlar YouTube uygulamasında']],
@@ -4235,36 +4236,42 @@ const newerV=(a,b)=>{a=String(a||'').split('.');b=String(b||'').split('.');for(l
 const hotKind=()=>window.tizen?'tv':(window.yiiDesktop||window.yiiAndroid)?'app':null;
 function hotDB(){return new Promise((res,rej)=>{const r=indexedDB.open('evtv-hot',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 async function hotPut(h){const db=await hotDB();await new Promise((res,rej)=>{const t=db.transaction('f','readwrite');t.objectStore('f').put(h,'html');t.oncomplete=res;t.onerror=()=>rej(t.error)});db.close()}
-let updInfo=null,updBusy=false;
+let updInfo=null,updBusy=false,updMsg='',updT0=0,lastAct=Date.now();
+const fetchT=(u,ms)=>{const c=window.AbortController?new AbortController():null;const t=setTimeout(()=>{try{c&&c.abort()}catch(e){}},ms);return fetch(u,{cache:'no-store',signal:c?c.signal:undefined}).finally(()=>clearTimeout(t))};
+['keydown','pointerdown','wheel'].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},{capture:true,passive:true}));
 function updDraw(){
   const el=$('#updS');if(!el)return;const k=hotKind(),pend=updInfo&&updInfo.ready;
-  el.innerHTML=pend?`Yeni sürüm <b>${esc(updInfo.version)}</b> indirildi. Bir sonraki açılışta kendiliğinden geçilir.`:updInfo&&updInfo.web?`Yeni sürüm <b>${esc(updInfo.version)}</b> çıktı. Tarayıcı sürümünde yeni HTML dosyasını indirmeniz gerekiyor.`:`Kullandığınız sürüm: <b>${VERSION}</b>.${k?' Yeni sürümler açılışta kendiliğinden indirilir; kurulum gerekmez.':''}`;
+  el.innerHTML=(updMsg?`<b>${esc(updMsg)}</b><br>`:'')+(pend?`Yeni sürüm <b>${esc(updInfo.version)}</b> indirildi. Bir sonraki açılışta kendiliğinden geçilir.`:updInfo&&updInfo.web?`Yeni sürüm <b>${esc(updInfo.version)}</b> çıktı. Tarayıcı sürümünde yeni HTML dosyasını indirmeniz gerekiyor.`:`Kullandığınız sürüm: <b>${VERSION}</b>.${k?' Yeni sürümler kendiliğinden indirilir; kurulum gerekmez.':''}`);
   const b=$('#updGo');if(b)b.hidden=!pend;
 }
 async function hotCheck(manual){
-  if(updBusy)return;updBusy=true;
+  if(updBusy&&Date.now()-updT0<60000){if(manual){updMsg='Denetleniyor…';updDraw()}return}
+  updBusy=true;updT0=Date.now();const say=m=>{if(manual){updMsg=m;updDraw();toast(m)}};
   try{
-    if(manual){$('#updS')&&($('#updS').textContent='Denetleniyor…')}
-    const r=await fetch(UPD+'version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;
+    if(manual){updMsg='Denetleniyor…';updDraw()}
+    const r=await fetchT(UPD+'version.json?t='+Date.now(),15000);if(!r.ok)throw 0;
     const j=await r.json(),k=hotKind();
-    if(!j||!newerV(j.version,VERSION)){updInfo=null;updDraw();if(manual)toast('En son sürümü kullanıyorsunuz ('+VERSION+')');return}
+    if(!j||!newerV(j.version,VERSION)){updInfo=null;say('En son sürüm kullanılıyor ('+VERSION+')');updDraw();return}
     if(j.minShell&&window.yiiAndroid&&newerV(j.minShell,(()=>{try{return yiiAndroid.version()}catch(e){return '0'}})())){updInfo={version:j.version,web:true};updDraw();if(manual)toast('Bu güncelleme için Android uygulamasını yeniden kurmak gerekiyor');return}
     if(!k){updInfo={version:j.version,web:true};updDraw();if(manual)toast('Yeni sürüm var: '+j.version);return}
-    if(store.get('hotv','')===j.version){updInfo={version:j.version,ready:true,notes:j.notes};updDraw();if(manual)toast('Yeni sürüm hazır: yeniden başlatınca geçilir');return}
-    const h=await (await fetch(UPD+(k==='tv'?'tv.html':'app.html')+'?v='+encodeURIComponent(j.version),{cache:'no-store'})).text();
+    if(localStorage.getItem('evtv:hotv')===j.version){updInfo={version:j.version,ready:true,notes:j.notes};say('Yeni sürüm '+j.version+' hazır: “Şimdi yeniden başlat”a basın');updDraw();return}
+    if(manual){updMsg='Yeni sürüm '+j.version+' indiriliyor…';updDraw()}
+    const h=await (await fetchT(UPD+(k==='tv'?'tv.html':'app.html')+'?v='+encodeURIComponent(j.version),60000)).text();
     if(!h.includes("VERSION='"+j.version+"'")||h.length<100000)throw 0;
     await hotPut(h);localStorage.setItem('evtv:hotv',j.version);localStorage.removeItem('evtv:hotboot');
-    updInfo={version:j.version,ready:true,notes:j.notes};updDraw();
-    if($('#player').hidden&&!$('.layer.open')){
+    updInfo={version:j.version,ready:true,notes:j.notes};if(manual)updMsg='Yeni sürüm '+j.version+' indirildi';updDraw();
+    if(!manual&&$('#player').hidden&&!$('.layer.open')){
       $('#mpvT').textContent='YiiTv '+j.version+' hazır';
       $('#mpvB').innerHTML=`${(j.notes||[]).length?'<ul class="note">'+j.notes.slice(0,6).map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':''}<p class="note">Yeni sürüm indirildi. Şimdi yeniden başlatabilir ya da bir sonraki açılışı bekleyebilirsiniz; ayarlarınız ve listeniz korunur.</p><div class="hrow"><button class="btn acc f" data-act="hotgo">Şimdi yeniden başlat</button><button class="btn pri f" data-act="close">Sonra</button></div>`;
       openLayer('#mpvL');setTimeout(()=>$('#mpvB .f')?.focus(),60);
     }else toast('YiiTv '+j.version+' indirildi; bir sonraki açılışta geçilecek');
-  }catch(e){if(manual)toast('Güncelleme denetlenemedi (internet bağlantısını kontrol edin)');updDraw()}
+  }catch(e){say('Güncelleme denetlenemedi (internet bağlantısını kontrol edin)');updDraw()}
   finally{updBusy=false}
 }
 setTimeout(()=>{try{localStorage.removeItem('evtv:hotboot')}catch(e){}},4000);   /* açılış başarılı: yükleyiciye bildir */
-setTimeout(()=>hotCheck(false),20000);setInterval(()=>{if($('#player').hidden)hotCheck(false)},12*3600e3);
+setTimeout(()=>hotCheck(false),20000);setInterval(()=>hotCheck(false),30*60e3);   /* açılıştan 20 sn sonra, sonra yarım saatte bir */
+/* sessiz geçiş: yeni sürüm indiyse ve bir şey izlenmiyorsa, 3 dakika tuşa basılmadığında kendiliğinden yeniden başla */
+setInterval(()=>{if(updInfo&&updInfo.ready&&hotKind()&&$('#player').hidden&&!$('.layer.open')&&Date.now()-lastAct>180000){try{savePos()}catch(e){}location.reload()}},30000);
 /* TV kumandası: yazı kutularına gelince ekran klavyesi hemen açılmasın; OK'a basınca açılsın */
 if(window.tizen||window.yiiAndroid){
   const arm=el=>{el.readOnly=true};
@@ -4275,6 +4282,7 @@ if(window.tizen||window.yiiAndroid){
   document.addEventListener('keydown',e=>{const t=document.activeElement;if(e.keyCode===13&&isTxt(t)&&t.readOnly){e.preventDefault();e.stopImmediatePropagation();open(t)}},true);
   document.addEventListener('click',e=>{const t=e.target;if(isTxt(t)&&t.readOnly)open(t)},true);
 }
+{const lv=$('#logoV');if(lv)lv.textContent='v'+VERSION}
 const DESK=window.yiiDesktop||null;
 function osStat(){const el=$('#osSt');if(!el)return;const u=store.get('osuser','');el.textContent=u?`Giriş yapıldı: ${u} (günde 20 indirme)`:'Giriş yapılmadı (günde 5 indirme).';const w=$('#osWrap');if(w)w.hidden=!osKey()}
 function fsToggle(){
