@@ -1,9 +1,8 @@
 {
- "version": "2.7.4",
+ "version": "2.7.5",
  "minShell": "2.6",
  "notes": [
-  "TV’de hız: afiş/IMDb önbellekleri artık toplu kaydediliyor (takılmalar giderildi)",
-  "Arka plan işleri menülerde gezerken ve izlerken bekliyor",
-  "TV’de kar/ışık efektleri daha hafif"
+  "Tema arka planı ayrı katmanda: kaydırma TV’de çok daha akıcı",
+  "“Yağan efektler (kar, yaprak…)” seçeneği; TV’de varsayılan kapalı, tema renkleri ve karakter kalır"
  ]
 }

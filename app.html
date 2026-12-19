@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<script id="hotld">(function(){try{var BUILT='2.7.4',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
+<script id="hotld">(function(){try{var BUILT='2.7.5',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
 function nw(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y}return false}
 if(!nw(v,BUILT))return;if(localStorage.getItem('evtv:hotboot')==='1'){localStorage.removeItem(K);localStorage.removeItem('evtv:hotboot');return}
 document.write('<plaintext style="display:none">');var r=indexedDB.open('evtv-hot',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};
@@ -196,6 +196,7 @@ header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:c
 #skipB{position:absolute;right:4vw;bottom:20vh;z-index:5;min-height:52px;padding:10px 26px;font-size:1.15em;background:#fffe;color:#111;border:0;box-shadow:0 6px 24px #0008}#skipB:focus,#skipB:hover{outline:3px solid var(--acc,#e50914);outline-offset:3px}
 #trF:has(.trq){aspect-ratio:auto;height:auto;background:none}.trq{padding:12px 4px;display:flex;gap:28px;align-items:center;justify-content:space-between;min-height:220px}.trq p{font-size:1.15em}.trqr{background:#fff;padding:10px;border-radius:12px;flex:0 0 auto}.trqr svg{display:block;width:220px;height:220px}
 html.tvperf .bulb{animation:none!important}html.tvperf #fx{image-rendering:auto;width:100vw;height:100vh}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--sbg,none);will-change:transform}
 #pctr,#ptools{display:none}
 #pmenu{position:absolute;z-index:6;min-width:240px;max-width:360px;max-height:55vh;overflow:auto;background:#141418f2;border:1px solid #fff2;border-radius:14px;padding:8px;box-shadow:0 12px 40px #000c}#pmenu[hidden]{display:none}#pmenu h5{margin:6px 10px 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#fff9}#pmenu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:#fff;font:inherit;font-size:16px;padding:10px 12px;border-radius:9px;cursor:pointer}#pmenu button:hover{background:#fff1}#pmenu button.on{font-weight:700}#pmenu i{width:18px;font-style:normal;color:var(--acc);text-align:center}#pmenu p{margin:4px 12px 8px;color:#fff9;font-size:14px}#ptools .pt.on{background:#fff;color:#111}
 html.mouse #pctr{display:flex;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);gap:clamp(24px,4.5vw,90px);align-items:center;z-index:4;transition:opacity .35s}
@@ -268,6 +269,7 @@ textarea.fld{min-height:110px;font-family:ui-monospace,Consolas,monospace;font-s
   <div class="hrow"><button class="btn f" data-season="auto">Otomatik</button><button class="btn f" data-season="yilbasi">Yılbaşı</button><button class="btn f" data-season="kis">Kış</button><button class="btn f" data-season="bahar">Bahar</button><button class="btn f" data-season="yaz">Yaz</button><button class="btn f" data-season="sonbahar">Sonbahar</button><button class="btn f" data-season="bayram">Bayram</button><button class="btn f" data-season="milli">Milli bayram</button><button class="btn f" data-season="sevgi">Sevgililer</button><button class="btn f" data-season="off">Kapalı</button></div>
   <p class="note" id="seasonNote"></p>
   <label class="chk"><input type="checkbox" id="specialOn" class="f"> Özel günleri otomatik kutla (bayramlar, 23 Nisan, 19 Mayıs, 30 Ağustos, 29 Ekim, Sevgililer Günü)</label>
+  <label class="chk"><input type="checkbox" id="fallOn" class="f"> Yağan efektler (kar, yaprak, konfeti…) · TV’de ağır gelebilir</label>
   <label class="chk"><input type="checkbox" id="mascotOn" class="f"> Logonun yanındaki karakteri göster (mevsime göre giyinir)</label>
   <label class="chk" id="startFullRow" hidden><input type="checkbox" id="startFull" class="f"> Program her zaman tam ekran açılsın (F11 ile çıkılır)</label>
   <div class="hrow" id="scRow" hidden><button class="btn f" data-act="scDesk">Masaüstüne kısayol oluştur</button><button class="btn f" data-act="scStart">Başlat menüsüne ekle</button></div>
@@ -4107,6 +4109,7 @@ $('#startFull').addEventListener('change',e=>{store.set('startfull',e.target.che
 $('#player').addEventListener('dblclick',e=>{if(e.target.closest('button'))return;fsToggle()});
 $('#specialOn').addEventListener('change',e=>{store.set('special',e.target.checked);applySeason()});
 $('#mascotOn').addEventListener('change',e=>{store.set('mascot',e.target.checked);applySeason()});
+$('#fallOn')?.addEventListener('change',e=>{store.set('fxfall',e.target.checked);applySeason()});
 $('#subauto').addEventListener('change',e=>store.set('subauto',e.target.checked));
 $('#autoupd').addEventListener('change',e=>store.set('autoupd',e.target.checked));
 $('#tvm').addEventListener('change',e=>{store.set('tvmaze',e.target.checked);if(!e.target.checked){for(const k in posterCache)delete posterCache[k];store.set('posters',{})}if(raw){channels=parse(raw);index()}render()});
@@ -4211,7 +4214,8 @@ function profList(){
   const el=$('#profList');if(!el)return;
   el.innerHTML=profiles().map(p=>`<div class="prow"><span class="pav sm" style="background:${PCOL[p.id%PCOL.length]}">${esc((p.name[0]||'?').toLocaleUpperCase('tr'))}</span><b>${esc(p.name)}</b>${p.kids?' <small>(çocuk)</small>':''}${p.id===curProf?' <small>· açık</small>':''}${p.id?`<button class="btn f" data-pdel="${p.id}" style="margin-left:auto">Sil</button>`:''}</div>`).join('');
 }
-const VERSION='2.7.4',CHANGES=[
+const VERSION='2.7.5',CHANGES=[
+  ['2.7.5','19 Aralık 2026',['Tema arka planı ayrı katmanda: kaydırma TV’de çok daha akıcı','“Yağan efektler (kar, yaprak…)” seçeneği; TV’de varsayılan kapalı, tema renkleri ve karakter kalır']],
   ['2.7.4','19 Aralık 2026',['TV’de hız: afiş/IMDb önbellekleri artık toplu kaydediliyor (takılmalar giderildi)','Arka plan işleri menülerde gezerken ve izlerken bekliyor','TV’de kar/ışık efektleri daha hafif']],
   ['2.7.3','19 Aralık 2026',['“Güncellemeleri denetle” düğmesi her zaman çalışıyor; sonucu ekranda yazıyor','Güncellemeler yarım saatte bir denetleniyor; bir şey izlenmiyorsa 3 dakika sonra kendiliğinden geçiliyor','YiiTv logosunun altında sürüm numarası']],
   ['2.7.2','19 Aralık 2026',['Kumandayla üst sekmelerde ve Ayarlar’da (M3U metni dahil) yazı kutularında takılma düzeltildi','TV’de yazı kutularında ekran klavyesi artık OK’a basınca açılıyor']],
@@ -4332,6 +4336,7 @@ function specialToday(){
   return null;
 }
 function seasonAuto(){if(store.get('special',true)!==false){const sp=specialToday();if(sp)return sp.k}const d=new Date(),m=d.getMonth()+1,day=d.getDate();if(m===12||(m===1&&day<=7))return 'yilbasi';if(m===12||m<=2)return 'kis';if(m<=5)return 'bahar';if(m<=8)return 'yaz';return 'sonbahar'}
+const fallOn=()=>store.get('fxfall',!TVPERF)!==false;   /* yağan efektler (kar, yaprak…): TV'de varsayılan kapalı */
 const seasonNow=()=>{const v=store.get('season','auto');return v==='off'?null:v==='auto'?seasonAuto():(SEASONS[v]?v:seasonAuto())};
 let fxParts=[],fxSeason=null,fxRaf=0,fxLast=0;
 const fxCv=$('#fx'),fxCtx=fxCv&&fxCv.getContext?fxCv.getContext('2d'):null,noMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -4382,15 +4387,17 @@ function garland(){
 }
 function applySeason(){
   fxSeason=seasonNow();const S=fxSeason&&SEASONS[fxSeason],R=document.documentElement;
-  if(S){R.style.setProperty('--acc',S.acc);document.body.style.background=`radial-gradient(1100px 620px at 88% -8%, ${S.g1}66, transparent 70%), radial-gradient(900px 520px at -8% 108%, ${S.g2}55, transparent 70%), var(--bg)`;document.body.style.backgroundAttachment='fixed'}
-  else{R.style.removeProperty('--acc');document.body.style.background=''}
+  /* tema ışıltısı ayrı, sabit bir katmanda: kaydırırken ekranın yeniden boyanmasına yol açmaz */
+  if(S){R.style.setProperty('--acc',S.acc);R.style.setProperty('--sbg',`radial-gradient(1100px 620px at 88% -8%, ${S.g1}66, transparent 70%), radial-gradient(900px 520px at -8% 108%, ${S.g2}55, transparent 70%)`);document.body.style.background='';document.body.style.backgroundAttachment=''}
+  else{R.style.removeProperty('--acc');R.style.removeProperty('--sbg');document.body.style.background=''}
   garland();
   const mc=$('#mascot');if(mc){const on=store.get('mascot',true)!==false&&window.MASCOT;mc.hidden=!on;if(on)mc.src=MASCOT[fxSeason||'plain']||MASCOT.plain;const mo=$('#mascotOn');if(mo)mo.checked=!!on}
   document.querySelectorAll('[data-season]').forEach(b=>b.classList.toggle('on',b.dataset.season===store.get('season','auto')));
   const sp=store.get('special',true)!==false?specialToday():null,sn=$('#seasonNote');if(sn)sn.textContent=`Otomatik: tarihe göre değişir (şu an: ${sp?sp.name:SEASONS[seasonAuto()].name}).`;
   const so=$('#specialOn');if(so)so.checked=store.get('special',true)!==false;
   if(!fxCtx)return;fxSize();fxCtx.clearRect(0,0,fxCv.width,fxCv.height);
-  if(!S||noMotion){fxParts=[];return}
+  const fo=$('#fallOn');if(fo)fo.checked=fallOn();
+  if(!S||noMotion||!fallOn()){fxParts=[];return}
   fxParts=Array.from({length:TVPERF?Math.ceil(S.n*.6):S.n},()=>fxNew(S.type,false));
   if(!fxRaf)fxRaf=requestAnimationFrame(fxFrame);
 }
