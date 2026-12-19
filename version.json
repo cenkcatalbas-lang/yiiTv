@@ -1,8 +1,7 @@
 {
- "version": "2.8",
+ "version": "2.8.1",
  "minShell": "2.6",
  "notes": [
-  "Yeni: “Maçlar” — günün maç programı (LiveOnSat) ve her maçın listenizdeki yayıncı kanalları; tıklayınca kanal açılır",
-  "Türkçe yayınlar başta; önemli ligler / kanalı olanlar / hepsi filtreleri; canlı maçlar işaretli"
+  "Maçlar artık sağlayıcınızın yayın akışından (EPG) bulunuyor: listenin tamamındaki dünya spor kanalları taranır, kategori fark etmez"
  ]
 }

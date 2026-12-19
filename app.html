@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<script id="hotld">(function(){try{var BUILT='2.8',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
+<script id="hotld">(function(){try{var BUILT='2.8.1',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
 function nw(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y}return false}
 if(!nw(v,BUILT))return;if(localStorage.getItem('evtv:hotboot')==='1'){localStorage.removeItem(K);localStorage.removeItem('evtv:hotboot');return}
 document.write('<plaintext style="display:none">');var r=indexedDB.open('evtv-hot',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};
@@ -2726,7 +2726,7 @@ function parse(text){
     line=line.trim();if(!line)continue;
     if(/^#EXTINF/i.test(line)){
       cur={logo:'',group:'Diğer',name:''};const a=/([\w-]+)="([^"]*)"/g;let m;
-      while((m=a.exec(line))){const k=m[1].toLowerCase();if(k==='tvg-logo')cur.logo=m[2];else if(k==='group-title'&&m[2].trim())cur.group=m[2].trim();else if(k==='tvg-name')cur.tvg=m[2]}
+      while((m=a.exec(line))){const k=m[1].toLowerCase();if(k==='tvg-logo')cur.logo=m[2];else if(k==='group-title'&&m[2].trim())cur.group=m[2].trim();else if(k==='tvg-name')cur.tvg=m[2];else if(k==='tvg-id'&&m[2].trim())cur.eid=m[2].trim()}
       const rest=line.replace(/[\w-]+="[^"]*"/g,''),i=rest.indexOf(',');
       cur.name=(i>=0?rest.slice(i+1):'').trim()||cur.tvg||'';
     }else if(/^#EXTGRP:/i.test(line)){if(cur)cur.group=line.slice(8).trim()||cur.group}
@@ -3933,9 +3933,55 @@ function losWhen(x){
   return new Date(ms+(+store.get('losoff',0)||0)*3600e3);
 }
 let losData=null,losAt=0,losErr='',losLines=[],losFilter=store.get('losf','imp');
+/* ---------- Maçlar (asıl kaynak): IPTV sağlayıcısının yayın akışı (EPG) ----------
+   Listenin tamamındaki spor kanalları seçilir (kategoriye bakılmaz), her birinin bugünkü akışı
+   Xtream get_short_epg ile okunur, başlığı "A - B / A vs B" olan yayınlar maç sayılır ve aynı maç kanallarla birleştirilir. */
+const SPORTCH=/bein|\bsports?\b|\bspor\b|sportv|sportdigital|dazn|espn|sky ?sport|eurosport|arena ?sport|tnt ?sport|canal\+ ?(foot|sport)|movistar ?(laliga|liga|deportes|campeones|futbol|f[uú]tbol)|fox ?sport|\btsn\b|premier ?sport|viaplay|eleven|setanta|polsat ?sport|nova ?sport|cosmote ?sport|supersport|ziggo ?sport|bt ?sport|s ?sport|trt ?spor|exxen|tabii|tivibu ?spor|smart ?spor|a ?spor|ht ?spor|fb ?tv|gs ?tv|bjk ?tv|ssc|ad ?sports|alkass|shahid sport|match ?tv|digi ?sport|prima ?sport|sport ?klub|arena ?fight|astro ?supersport|star ?sports|sony ?ten|ptv ?sports|willow|optus|stan ?sport|kayo|fubo|nbcsn|cbs ?sports|bally|mutv|lfc ?tv|chelsea ?tv|real ?madrid ?tv|bar[cç]a ?tv|inter ?tv|milan ?tv|futbol|f[uú]tbol|football|calcio|fussball|soccer/i;
+const NOTMATCH=/tekrar|özet|ozet|highlight|replay|\(r\)|\brerun\b|magazin|st[üu]dyo|studio|preview|önizleme|onizleme|analiz|program[ıi]?\b|news|haber|ma[çc] [öo]ncesi|ma[çc] sonu|post.?match|pre.?match|classic|klasik|best of|en iyi|goller|goals|röportaj|interview|documentary|belgesel|kapan[ıi]ş|açılış|talk|show\b/i;
+function epgTitle(t){t=String(t||'');if(/^[A-Za-z0-9+/]+=*$/.test(t)&&t.length%4===0&&t.length>=8){try{t=decodeURIComponent(escape(atob(t)))}catch(e){}}return t.replace(/\s+/g,' ').trim()}
+function epgMatch(title){
+  let t=title.replace(/^\s*(?:canl[ıi]|live|en vivo|en direct|direkt|ao vivo|diretta|\(c\)|\[live\]|\(l\))\s*[:\-|]?\s*/i,'').replace(/\s*[\[(](?:canl[ıi]|live|c|l|hd|en vivo)[\])]\s*/gi,' ').trim();
+  if(NOTMATCH.test(t))return null;
+  let comp='';const cm=t.match(/^(.{3,60}?)\s*[:|]\s+(.+)$/);if(cm&&/\s(vs?\.?|-|–|x)\s/i.test(cm[2])){comp=cm[1];t=cm[2]}
+  const m=t.match(/^(.{2,40}?)\s+(?:vs\.?|v|-|–|x)\s+(.{2,45}?)(?:\s*[|(\[,].*)?$/i);if(!m)return null;
+  const a=m[1].trim(),b=m[2].trim();if(/^\d+$/.test(a)||/^\d+$/.test(b)||a.length<2||b.length<2)return null;
+  return{teams:a+' – '+b,comp,a,b};
+}
+const teamKey=x=>normQ(x).replace(/\b(fc|sk|cf|ac|afc|sc|as|ss|calcio|club|spor|kulübü|jk|bk|fk|cd|ud|rc|sv|vfl|vfb|tsg|1\.)\b/g,' ').replace(/[^\p{L}\p{N} ]/gu,' ').replace(/\s+/g,' ').trim().split(' ').filter(w=>w.length>2).slice(0,2).join(' ');
+async function epgLoad(force){
+  const cr=xcreds();if(!cr)throw new Error('maç programı için Xtream (kullanıcı adı/şifre) ile giriş gerekiyor');
+  const cache=await idb.get('epgm').catch(()=>null);
+  if(!force&&cache&&Date.now()-cache.at<2*3600e3&&cache.items){return cache.items.map(x=>({...x,when:new Date(x.ws),end:new Date(x.we),mine:x.urls.map(u=>byUrl.get(u)).filter(Boolean).map(c=>({c,tr:/^\s*[\[(|]?\s*tr\b/i.test(c.name+' '+(c.group||''))}))}))}
+  /* spor kanalları: EPG kimliğine (yoksa sade ada) göre tekilleştir */
+  const groups=new Map();
+  for(const c of channels){if(c.kind!=='tv'||!ok(c)||!SPORTCH.test(c.name+' '+(c.group||'')))continue;
+    const sid=(c.url.match(/\/(\d+)(?:\.\w+)?(?:\?.*)?$/)||[])[1];if(!sid)continue;
+    const k=c.eid||altKey(c.name);let g=groups.get(k);if(!g)groups.set(k,g={sid,chs:[]});g.chs.push(c)}
+  const list=[...groups.values()].slice(0,900);if(!list.length)throw new Error('listede spor kanalı bulunamadı');
+  const api=`${cr.base}/player_api.php?username=${encodeURIComponent(cr.u)}&password=${encodeURIComponent(cr.p)}&action=get_short_epg&limit=14&stream_id=`;
+  const now=Date.now(),lo=now-4*3600e3,hi=now+26*3600e3,found=new Map();let done=0,withEpg=0;losLines=[];
+  const work=async g=>{try{const r=await fetchT(api+g.sid,15000);const j=await r.json();const L=(j&&j.epg_listings)||[];if(L.length)withEpg++;
+      for(const e of L){const st=(+e.start_timestamp||Date.parse(e.start))*(+e.start_timestamp?1000:1),en=(+e.stop_timestamp||Date.parse(e.end||e.stop))*(+e.stop_timestamp?1000:1);
+        if(!(st>0)||en<lo||st>hi)continue;const title=epgTitle(e.title);if(losLines.length<120)losLines.push(new Date(st).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+' · '+g.chs[0].name+' · '+title);
+        const m=epgMatch(title);if(!m)continue;
+        const key=[teamKey(m.a),teamKey(m.b)].sort().join('|')+'@'+Math.round(st/(45*60e3));
+        let x=found.get(key);if(!x)found.set(key,x={teams:m.teams,comp:m.comp,ws:st,we:en,urls:[]});if(!x.comp&&m.comp)x.comp=m.comp;
+        for(const c of g.chs)if(!x.urls.includes(c.url))x.urls.push(c.url)}}catch(e){}
+    done++;if(done%10===0){const ms=$('#macS');if(ms)ms.textContent=`Spor kanallarının yayın akışı taranıyor… ${done}/${list.length}`}};
+  for(let i=0;i<list.length;i+=4){await Promise.all(list.slice(i,i+4).map(work));await wait(TVPERF?150:60)}
+  if(!withEpg)throw new Error('sağlayıcınız bu kanallar için yayın akışı (EPG) vermiyor');
+  const items=[...found.values()];await idb.set('epgm',{at:Date.now(),items}).catch(()=>{});
+  return epgLoad(false);
+}
+
 async function losLoad(force){
   if(!force&&losData&&Date.now()-losAt<30*60e3)return;
-  losErr='';$('#macS').textContent='Maç programı okunuyor…';
+  losErr='';$('#macS').textContent='Maç programı hazırlanıyor…';
+  try{
+    const items=await epgLoad(force);
+    for(const x of items){x.mine.sort((a,b)=>b.tr-a.tr);x.imp=LOS_IMP.test(x.comp+' '+x.teams)||x.mine.some(m=>m.tr);x.ch=x.mine;x.live=''}
+    losData=items;losAt=Date.now();return;
+  }catch(e){losErr=String(e&&e.message||e);return}
   try{
     const r=await fetchT(LOS+'?t='+Date.now(),25000);
     if(!r.ok)throw new Error('HTTP '+r.status);
@@ -3959,10 +4005,10 @@ function macDraw(){
   if(losFilter==='imp')l=l.filter(x=>x.imp&&x.mine.length);else if(losFilter==='mine')l=l.filter(x=>x.mine.length);
   l.sort((a,b)=>a.when-b.when);
   const fm=d=>d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),dd=d=>{const t=new Date();return d.toDateString()===t.toDateString()?'':d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})+' '};
-  $('#macS').textContent=`${l.length} maç · ${losData.filter(x=>x.mine.length).length} maçın kanalı listenizde · kaynak: LiveOnSat (${fm(new Date(losAt))})`;
+  $('#macS').textContent=`${l.length} maç · kaynak: sağlayıcınızın yayın akışı (${fm(new Date(losAt))})`;
   window.__macCh=[];
   B.innerHTML=l.length?l.map(x=>{
-    const on=x.live||(x.when.getTime()<=now&&x.when.getTime()>now-120*60e3);
+    const on=x.live||(x.when.getTime()<=now&&(x.end?x.end.getTime()>now:x.when.getTime()>now-120*60e3));
     const chips=x.mine.slice(0,5).map(m=>{window.__macCh.push(m.c);return `<button class="btn f mch" data-mch="${window.__macCh.length-1}" title="${esc(m.from)}">${m.tr?'🇹🇷 ':''}${esc(m.c.name)}</button>`}).join('');
     return `<div class="mrow${on?' live':''}"><div class="mt">${dd(x.when)}${fm(x.when)}${on?'<span class="lv">CANLI'+(x.live?' '+esc(x.live):'')+'</span>':''}</div><div class="mi"><b>${esc(x.teams)}</b><small>${esc(x.comp)}${x.mine.length>5?' · +'+(x.mine.length-5)+' kanal daha':''}${!x.mine.length?' · listenizde yayıncı kanal bulunamadı ('+x.ch.length+' yayıncı)':''}</small><div class="hrow">${chips}</div></div></div>`}).join('')
    :`<p class="note">${losFilter==='imp'?'Önemli liglerde listenizdeki kanallarda maç bulunamadı. “Kanalı olanlar” ya da “Hepsi”ni deneyin.':'Gösterilecek maç yok.'}</p>`;
@@ -3971,7 +4017,7 @@ async function openMatches(force){
   openLayer('#macL');macDraw();await losLoad(force);macDraw();
   setTimeout(()=>($('#macB .mch')||$('#macL .f'))?.focus(),60);
 }
-function macDiag(){$('#macB').innerHTML='<p class="note">Sitenin okunan ilk satırları (sorun bildirirken bu ekranın fotoğrafını gönderin):</p><pre style="white-space:pre-wrap;font-size:13px;max-height:55vh;overflow:auto">'+esc(losLines.slice(0,80).join('\n')||'(boş)')+'</pre>'}
+function macDiag(){$('#macB').innerHTML='<p class="note">Spor kanallarının yayın akışından okunan ilk başlıklar (sorun bildirirken bu ekranın fotoğrafını gönderin):</p><pre style="white-space:pre-wrap;font-size:13px;max-height:55vh;overflow:auto">'+esc(losLines.slice(0,80).join('\n')||'(boş)')+'</pre>'}
 /* ---------- Jenerik / özet atlama (TheIntroDB + kendi işaretleriniz) ---------- */
 const TIDB='https://api.theintrodb.org/v4/media';
 let segs=[],segFor='',creditsAt=0,skipShown=null,skipDone='',segStat='';
@@ -4351,8 +4397,9 @@ function profList(){
   const el=$('#profList');if(!el)return;
   el.innerHTML=profiles().map(p=>`<div class="prow"><span class="pav sm" style="background:${PCOL[p.id%PCOL.length]}">${esc((p.name[0]||'?').toLocaleUpperCase('tr'))}</span><b>${esc(p.name)}</b>${p.kids?' <small>(çocuk)</small>':''}${p.id===curProf?' <small>· açık</small>':''}${p.id?`<button class="btn f" data-pdel="${p.id}" style="margin-left:auto">Sil</button>`:''}</div>`).join('');
 }
-const VERSION='2.8',CHANGES=[
-  ['2.8','19 Aralık 2026',['Yeni: “Maçlar” — günün maç programı (LiveOnSat) ve her maçın listenizdeki yayıncı kanalları; tıklayınca kanal açılır','Türkçe yayınlar başta; önemli ligler / kanalı olanlar / hepsi filtreleri; canlı maçlar işaretli']],
+const VERSION='2.8.1',CHANGES=[
+  ['2.8.1','19 Aralık 2026',['Maçlar artık sağlayıcınızın yayın akışından (EPG) bulunuyor: listenin tamamındaki dünya spor kanalları taranır, kategori fark etmez']],
+  ['2.8','19 Aralık 2026',['Yeni: “Maçlar” — günün maç programı ve her maçın listenizdeki yayıncı kanalları; tıklayınca kanal açılır','Türkçe yayınlar başta; önemli ligler / kanalı olanlar / hepsi filtreleri; canlı maçlar işaretli']],
   ['2.7.7','19 Aralık 2026',['TV: açılıştaki ağır işler (liste yenileme, puanlar, IMDb) kumanda kullanılmadığı bir ana ertelendi; açılıştan sonra beklemeden gezinilebiliyor','TV’de liste en fazla 6 saatte bir kendiliğinden yenileniyor (Ayarlar’dan elle her zaman)','Kategori listesinde ve satırlarda kumandayla gezinme daha hızlı']],
   ['2.7.6','19 Aralık 2026',['Samsung TV: adında boşluk ya da Türkçe karakter olan film/bölüm linkleri artık açılıyor']],
   ['2.7.5','19 Aralık 2026',['Tema arka planı ayrı katmanda: kaydırma TV’de çok daha akıcı','“Yağan efektler (kar, yaprak…)” seçeneği; TV’de varsayılan kapalı, tema renkleri ve karakter kalır']],
@@ -4557,6 +4604,7 @@ const tick=()=>{$('#clock').textContent=new Date().toLocaleTimeString('tr-TR',{h
   try{const r=await idb.get('ratings');if(r&&r.ratings){ratings=r.ratings;ratAt=r.ratAt||0;applyRatings();if(view!=='tv')render()}}catch(e){}
   whenIdle(()=>loadRatings(false),TVPERF?25000:4000);
   whenIdle(imdbJob,TVPERF?90000:20000);setTimeout(xRefreshInfo,6000);
+  if(xcreds())whenIdle(()=>epgLoad(false).catch(()=>{}),TVPERF?150000:45000);   /* maç programını boşta önceden hazırla */
   profBtn();if(profiles().length>1)openProfiles();
   fsSetup();if(DESK&&store.get('startfull',false)===true)DESK.set(true);
 })();
