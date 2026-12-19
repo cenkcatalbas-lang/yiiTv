@@ -7,7 +7,9 @@ Kişisel kullanım için IPTV oynatıcı. Bu depoda kaynak kodu yoktur, sadece k
 Downloader uygulamasına şu linki yazın (her zaman en yeni sürümü indirir):
 
 ```
-https://github.com/cenkcatalbas-lang/yiiTv/releases/latest/download/YiiTv-AndroidTV.apk
+github.com/cenkcatalbas-lang/yiiTv/raw/main/YiiTv-AndroidTV.apk
 ```
+
+Kurulumdan sonra uygulama kendini otomatik günceller (`version.json`, `app.html`, `tv.html`).
 
 Uygulamanın içinde IPTV listesi yoktur; ilk açılışta kendi M3U linkinizi ya da Xtream bilgilerinizi girersiniz.
