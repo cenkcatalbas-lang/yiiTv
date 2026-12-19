@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<script id="hotld">(function(){try{var BUILT='2.8.4',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
+<script id="hotld">(function(){try{var BUILT='2.9',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
 function nw(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y}return false}
 if(!nw(v,BUILT))return;if(localStorage.getItem('evtv:hotboot')==='1'){localStorage.removeItem(K);localStorage.removeItem('evtv:hotboot');return}
 document.write('<plaintext style="display:none">');var r=indexedDB.open('evtv-hot',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};
@@ -3893,7 +3893,10 @@ function losMatch(name){
     const cn=[...c._lt].filter(w=>/^\d+$/.test(w));if(cn.length!==nums.length||!nums.every(n=>c._lt.has(n)))continue;
     if(cc&&c._lc&&c._lc!==cc)continue;   /* yayıncı ülkesi belliyse başka ülkenin aynı adlı kanalını alma (beIN Türkiye ≠ beIN Fransa) */
     let sc=10-(c._lt.size-tok.length);if(cc&&c._lc===cc)sc+=6;if(c._lc==='tr')sc+=1;out.push([sc,c])}
-  return out.sort((a,b)=>b[0]-a[0]).slice(0,2).map(x=>x[1]);
+  out.sort((a,b)=>b[0]-a[0]);
+  /* yayıncının ülkesi yazmıyorsa (LiveSoccerTV) sadece en uygun ülkenin kanallarını al */
+  if(!cc&&out.length){const best=out[0][1]._lc;return out.filter(x=>x[1]._lc===best).slice(0,2).map(x=>x[1])}
+  return out.slice(0,2).map(x=>x[1]);
 }
 function losText(html){
   const d=new DOMParser().parseFromString(html,'text/html');
@@ -3985,14 +3988,57 @@ async function epgLoad2(force){
   return epgOut(fresh);
 }
 
+/* ---------- LiveSoccerTV: ana sayfa ziyaretçinin ülkesine göre kanal ve yerel saat gösterir ---------- */
+const LSTV='https://www.livesoccertv.com/tr/';
+const TRMON={oca:0,'şub':1,sub:1,mar:2,nis:3,may:4,haz:5,tem:6,'ağu':7,agu:7,eyl:8,eki:9,kas:10,ara:11,jan:0,feb:1,apr:3,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+let lstvLines=[],lstvErr='',lstvCache=null;
+function lstvParse(lines){
+  const out=[],now=new Date();let day={y:now.getFullYear(),m:now.getMonth(),d:now.getDate()},comp='',cur=null,pend=null;
+  const isTime=L=>L.match(/^(\d{1,2})[:.](\d{2})\s*(am|pm|öö|ös)?$/i);
+  for(let i=0;i<lines.length;i++){const L=lines[i];
+    const dm=L.match(/^(\d{1,2})\s+([A-Za-zÇĞİÖŞÜçğıöşü]{3})[a-zçğıöşü]*\.?(?:\s+\S+)?$/);
+    if(dm&&TRMON[dm[2].toLocaleLowerCase('tr')]!=null){const mo=TRMON[dm[2].toLocaleLowerCase('tr')];let y=now.getFullYear();if(mo<now.getMonth()-6)y++;else if(mo>now.getMonth()+6)y--;day={y,m:mo,d:+dm[1]};cur=null;continue}
+    const t=isTime(L);if(t){let h=+t[1];const ap=(t[3]||'').toLowerCase();if((ap==='pm'||ap==='ös')&&h<12)h+=12;if((ap==='am'||ap==='öö')&&h===12)h=0;pend={h,mi:+t[2]};continue}
+    const mm=L.match(/^(.{2,45}?)\s+(?:vs\.?|v)\s+(.{2,45})$/i)||L.match(/^(.{2,45}?)\s+\d+\s*[-–:]\s*\d+\s+(.{2,45})$/);
+    if(mm){let h,mi;const tt=L.match(/^(\d{1,2})[:.](\d{2})\s+/);const lv0=/^(canlı|canli|live|\d{1,3}'|dv|ht|iy)$/i.test(lines[i-1]||'');
+      if(tt){h=+tt[1];mi=+tt[2]}else if(pend&&!lv0){h=pend.h;mi=pend.mi}else if(lv0){const n=new Date(Date.now()-45*60e3);h=n.getHours();mi=n.getMinutes()}else continue;
+      const fin=/^(ms|ft|aet|pen|bitti)$/i.test(lines[i-1]||'')||/^(ms|ft|aet|pen|bitti)$/i.test(lines[i+1]||'');
+      const live=/^(canlı|canli|live|\d{1,3}'|dv|ht|iy)$/i.test(lines[i-1]||'')||/^(canlı|canli|live|\d{1,3}'|dv|ht|iy)$/i.test(lines[i+1]||'');
+      cur={a:mm[1].replace(/^\d{1,2}[:.]\d{2}\s+/,'').trim(),b:mm[2].trim(),comp,when:new Date(day.y,day.m,day.d,h,mi),live:'',isLive:live,fin,ch:[]};cur.teams=cur.a+' – '+cur.b;out.push(cur);pend=null;continue}
+    if(/^[^\d]{2,40}\s+-\s+[^\d]{2,50}$/.test(L)&&!NOTCH.test(L)&&!/ vs /i.test(L)){comp=L.replace(/^[^-]+-\s+/,'').trim();cur=null;continue}
+    if(cur&&L.length<45&&!/^(ms|ft|canlı|canli|live|tüm|all|daha|more|\d+\s*[-–]\s*\d+|\d{1,3}')$/i.test(L)&&!/maç|program|izle|watch|reklam|cookie|çerez/i.test(L))cur.ch.push(L.replace(/[,·]+$/,'').trim());
+  }
+  return out.filter(x=>!x.fin);
+}
+async function lstvLoad(force){
+  if(!force&&lstvCache&&Date.now()-lstvCache.at<30*60e3)return lstvCache.items;
+  const r=await fetchT(LSTV,25000);if(!r.ok)throw new Error(r.status===403?'site isteği engelledi':'HTTP '+r.status);
+  const html=await r.text();if(/just a moment|cf-chl|captcha|access denied|attention required/i.test(html.slice(0,5000)))throw new Error('site isteği engelledi (bot koruması)');
+  lstvLines=losText(html);const items=lstvParse(lstvLines);if(!items.length)throw new Error('sayfada maç bulunamadı');
+  for(const x of items){const seen=new Set();x.mine=[];for(const n of x.ch)for(const c of losMatch(n))if(!seen.has(c.url)){seen.add(c.url);x.mine.push({c,from:n,tr:c._lc==='tr'})}}
+  lstvCache={at:Date.now(),items};return items;
+}
+/* iki kaynağı birleştir: aynı takımlar ±3 saat içindeyse tek maç */
+function macMerge(ep,ls){
+  const k2=x=>[teamKey(x.a||x.teams.split(' – ')[0]),teamKey(x.b||x.teams.split(' – ')[1]||'')].sort().join('|');
+  const out=ep.slice();
+  for(const l of ls){const lk=k2(l);const e=out.find(x=>k2(x)===lk&&Math.abs(x.when-l.when)<3*3600e3);
+    if(e){const have=new Set(e.mine.map(m=>m.c.url));for(const m of l.mine)if(!have.has(m.c.url))e.mine.push(m);e.when=l.when;if(l.comp)e.comp=l.comp;if(l.live)e.live=l.live;if(l.isLive)e.isLive=true;e.src='both'}
+    else{l.src='lstv';out.push(l)}}
+  return out;
+}
 async function losLoad(force){
   if(!force&&losData&&Date.now()-losAt<30*60e3)return;
-  losErr='';$('#macS').textContent='Maç programı hazırlanıyor…';
-  try{
-    const items=await epgLoad(force);
-    for(const x of items){x.mine.sort((a,b)=>b.tr-a.tr);x.imp=LOS_IMP.test(x.comp+' '+x.teams)||x.mine.some(m=>m.tr);x.ch=x.mine;x.live=''}
-    losData=items;losAt=Date.now();return;
-  }catch(e){losErr=String(e&&e.message||e);return}
+  losErr='';lstvErr='';$('#macS').textContent='Maç programı hazırlanıyor…';
+  const [ep,ls]=await Promise.allSettled([xcreds()?epgLoad(force):Promise.reject(new Error('Xtream girişi yok')),lstvLoad(force)]);
+  if(ls.status==='rejected'){lstvErr=String(ls.reason&&ls.reason.message||ls.reason);if(/Failed to fetch|NetworkError|Load failed|abort/i.test(lstvErr))lstvErr=hotKind()?'siteye bağlanılamadı':'tarayıcı sürümünde okunamıyor'}
+  if(ep.status==='rejected'&&ls.status==='rejected'){losErr='yayın akışı: '+String(ep.reason&&ep.reason.message||ep.reason)+' · LiveSoccerTV: '+lstvErr;return}
+  const items=macMerge(ep.status==='fulfilled'?ep.value:[],ls.status==='fulfilled'?ls.value:[]);
+  for(const x of items){x.mine.sort((a,b)=>b.tr-a.tr);x.imp=LOS_IMP.test((x.comp||'')+' '+x.teams)||x.mine.some(m=>m.tr);x.ch=x.ch&&x.ch.length&&typeof x.ch[0]==='string'?x.ch:x.mine;x.live=x.live||''}
+  losData=items;losAt=Date.now();
+  if(ep.status==='rejected')losErr='';
+  window.__epgErr=ep.status==='rejected'?String(ep.reason&&ep.reason.message||ep.reason):'';
+  return;
   try{
     const r=await fetchT(LOS+'?t='+Date.now(),25000);
     if(!r.ok)throw new Error('HTTP '+r.status);
@@ -4016,10 +4062,10 @@ function macDraw(){
   if(losFilter==='imp')l=l.filter(x=>x.imp&&x.mine.length);else if(losFilter==='mine')l=l.filter(x=>x.mine.length);
   l.sort((a,b)=>a.when-b.when);
   const fm=d=>d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),dd=d=>{const t=new Date();return d.toDateString()===t.toDateString()?'':d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})+' '};
-  $('#macS').textContent=`${l.length} maç · kaynak: sağlayıcınızın yayın akışı (${fm(new Date(losAt))})`;
+  $('#macS').textContent=`${l.length} maç · kaynak: sağlayıcınızın yayın akışı${window.__epgErr?' (alınamadı)':''} + LiveSoccerTV${lstvErr?' (okunamadı: '+lstvErr+')':''} · ${fm(new Date(losAt))}`;
   window.__macCh=[];
   B.innerHTML=l.length?l.map(x=>{
-    const on=x.live||(x.when.getTime()<=now&&(x.end?x.end.getTime()>now:x.when.getTime()>now-120*60e3));
+    const on=x.live||x.isLive||(x.when.getTime()<=now&&(x.end?x.end.getTime()>now:x.when.getTime()>now-120*60e3));
     const chips=x.mine.slice(0,5).map(m=>{window.__macCh.push(m.c);return `<button class="btn f mch" data-mch="${window.__macCh.length-1}" title="${esc(m.from)}">${m.tr?'🇹🇷 ':''}${esc(m.c.name)}</button>`}).join('');
     return `<div class="mrow${on?' live':''}"><div class="mt">${dd(x.when)}${fm(x.when)}${on?'<span class="lv">CANLI'+(x.live?' '+esc(x.live):'')+'</span>':''}</div><div class="mi"><b>${esc(x.teams)}</b><small>${esc(x.comp)}${x.mine.length>5?' · +'+(x.mine.length-5)+' kanal daha':''}${!x.mine.length?' · listenizde yayıncı kanal bulunamadı ('+x.ch.length+' yayıncı)':''}</small><div class="hrow">${chips}</div></div></div>`}).join('')
    :`<p class="note">${losFilter==='imp'?'Önemli liglerde listenizdeki kanallarda maç bulunamadı. “Kanalı olanlar” ya da “Hepsi”ni deneyin.':'Gösterilecek maç yok.'}</p>`;
@@ -4028,7 +4074,7 @@ async function openMatches(force){
   openLayer('#macL');macDraw();await losLoad(force);macDraw();
   setTimeout(()=>($('#macB .mch')||$('#macL .f'))?.focus(),60);
 }
-function macDiag(){const st=store.get('epgst',null);$('#macB').innerHTML=(st?`<p class="note"><b>Son tarama:</b> ${st.total} spor kanalı bulundu · ${st.scan} taranacaktı · ${st.done} tarandı · ${st.epg} kanalda yayın akışı var${st.stop?' · <b>'+esc(st.stop)+'</b>':''}<br><b>Ülkelere göre (taranan / akışı olan):</b> ${Object.entries(st.byC).sort((a,b)=>b[1][0]-a[1][0]).slice(0,24).map(([k,v])=>k+' '+v[0]+'/'+v[1]).join(' · ')}</p><p class="note"><b>Yabancı kanallardan örnek başlıklar:</b><br>${(st.foreign||[]).map(esc).join('<br>')||'(yok)'}</p>`:'')+'<p class="note">Okunan ilk başlıklar (sorun bildirirken bu ekranın fotoğrafını gönderin):</p><pre style="white-space:pre-wrap;font-size:13px;max-height:55vh;overflow:auto">'+esc(losLines.slice(0,80).join('\n')||'(boş)')+'</pre>'}
+function macDiag(){const st=store.get('epgst',null);$('#macB').innerHTML=(st?`<p class="note"><b>Son tarama:</b> ${st.total} spor kanalı bulundu · ${st.scan} taranacaktı · ${st.done} tarandı · ${st.epg} kanalda yayın akışı var${st.stop?' · <b>'+esc(st.stop)+'</b>':''}<br><b>Ülkelere göre (taranan / akışı olan):</b> ${Object.entries(st.byC).sort((a,b)=>b[1][0]-a[1][0]).slice(0,24).map(([k,v])=>k+' '+v[0]+'/'+v[1]).join(' · ')}</p><p class="note"><b>Yabancı kanallardan örnek başlıklar:</b><br>${(st.foreign||[]).map(esc).join('<br>')||'(yok)'}</p>`:'')+`<p class="note"><b>LiveSoccerTV:</b> ${lstvErr?'okunamadı – '+esc(lstvErr):'okundu'} · ilk satırlar:</p><pre style="white-space:pre-wrap;font-size:12px;max-height:30vh;overflow:auto">${esc(lstvLines.slice(0,60).join('\n')||'(boş)')}</pre>`+'<p class="note">Yayın akışından okunan ilk başlıklar (sorun bildirirken bu ekranın fotoğrafını gönderin):</p><pre style="white-space:pre-wrap;font-size:13px;max-height:55vh;overflow:auto">'+esc(losLines.slice(0,80).join('\n')||'(boş)')+'</pre>'}
 /* ---------- Jenerik / özet atlama (TheIntroDB + kendi işaretleriniz) ---------- */
 const TIDB='https://api.theintrodb.org/v4/media';
 let segs=[],segFor='',creditsAt=0,skipShown=null,skipDone='',segStat='';
@@ -4408,7 +4454,8 @@ function profList(){
   const el=$('#profList');if(!el)return;
   el.innerHTML=profiles().map(p=>`<div class="prow"><span class="pav sm" style="background:${PCOL[p.id%PCOL.length]}">${esc((p.name[0]||'?').toLocaleUpperCase('tr'))}</span><b>${esc(p.name)}</b>${p.kids?' <small>(çocuk)</small>':''}${p.id===curProf?' <small>· açık</small>':''}${p.id?`<button class="btn f" data-pdel="${p.id}" style="margin-left:auto">Sil</button>`:''}</div>`).join('');
 }
-const VERSION='2.8.4',CHANGES=[
+const VERSION='2.9',CHANGES=[
+  ['2.9','19 Aralık 2026',['Maçlar: LiveSoccerTV eklendi — bulunduğunuz ülkenin kanalları ve yerel saat; sağlayıcı yayın akışıyla birleştirilir']],
   ['2.8.4','19 Aralık 2026',['Maçlar “?” ekranı: taranan kanal sayısı, ülkelere göre yayın akışı durumu ve yabancı kanallardan örnek başlıklar']],
   ['2.8.3','19 Aralık 2026',['Maçlar: sağlayıcıyı yormayan yavaş tarama, aynı anda tek tarama; akış alınamazsa son program gösterilir']],
   ['2.8.1','19 Aralık 2026',['Maçlar artık sağlayıcınızın yayın akışından (EPG) bulunuyor: listenin tamamındaki dünya spor kanalları taranır, kategori fark etmez']],

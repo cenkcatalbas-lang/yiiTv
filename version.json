@@ -1,7 +1,7 @@
 {
- "version": "2.8.4",
+ "version": "2.9",
  "minShell": "2.6",
  "notes": [
-  "Maçlar “?” ekranı: taranan kanal sayısı, ülkelere göre yayın akışı durumu ve yabancı kanallardan örnek başlıklar"
+  "Maçlar: LiveSoccerTV eklendi — bulunduğunuz ülkenin kanalları ve yerel saat; sağlayıcı yayın akışıyla birleştirilir"
  ]
 }
