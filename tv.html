@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<script id="hotld">(function(){try{var BUILT='2.7.5',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
+<script id="hotld">(function(){try{var BUILT='2.7.6',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
 function nw(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y}return false}
 if(!nw(v,BUILT))return;if(localStorage.getItem('evtv:hotboot')==='1'){localStorage.removeItem(K);localStorage.removeItem('evtv:hotboot');return}
 document.write('<plaintext style="display:none">');var r=indexedDB.open('evtv-hot',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};
@@ -3388,7 +3388,9 @@ function attempt(){
   if(m==='avplay'){
     const av=AV();avMode(true);
     try{av.close()}catch(e){}
-    try{av.open(u)}catch(e){next('biçim');return}
+    /* Samsung oynatıcısı boşluk / Türkçe karakter içeren linkleri kendisi düzeltmez (tarayıcı düzeltir) */
+    const ue=/[\s\u0080-\uffff"<>{}|^`\\]/.test(u)?encodeURI(u).replace(/%25([0-9A-Fa-f]{2})/g,'%$1'):u;
+    try{av.open(ue)}catch(e){next('biçim');return}
     const rect=()=>{const d=document.documentElement;try{av.setDisplayRect(0,0,d.clientWidth||window.innerWidth||1920,d.clientHeight||window.innerHeight||1080);av.setDisplayMethod('PLAYER_DISPLAY_MODE_LETTER_BOX')}catch(e){}};
     rect();
     if(curC&&/\b(4k|uhd|2160p?)\b/i.test(curC.name+' '+curC.group)){try{av.setStreamingProperty('SET_MODE_4K','TRUE')}catch(e){}}
@@ -4217,7 +4219,8 @@ function profList(){
   const el=$('#profList');if(!el)return;
   el.innerHTML=profiles().map(p=>`<div class="prow"><span class="pav sm" style="background:${PCOL[p.id%PCOL.length]}">${esc((p.name[0]||'?').toLocaleUpperCase('tr'))}</span><b>${esc(p.name)}</b>${p.kids?' <small>(çocuk)</small>':''}${p.id===curProf?' <small>· açık</small>':''}${p.id?`<button class="btn f" data-pdel="${p.id}" style="margin-left:auto">Sil</button>`:''}</div>`).join('');
 }
-const VERSION='2.7.5',CHANGES=[
+const VERSION='2.7.6',CHANGES=[
+  ['2.7.6','19 Aralık 2026',['Samsung TV: adında boşluk ya da Türkçe karakter olan film/bölüm linkleri artık açılıyor']],
   ['2.7.5','19 Aralık 2026',['Tema arka planı ayrı katmanda: kaydırma TV’de çok daha akıcı','“Yağan efektler (kar, yaprak…)” seçeneği; TV’de varsayılan kapalı, tema renkleri ve karakter kalır']],
   ['2.7.4','19 Aralık 2026',['TV’de hız: afiş/IMDb önbellekleri artık toplu kaydediliyor (takılmalar giderildi)','Arka plan işleri menülerde gezerken ve izlerken bekliyor','TV’de kar/ışık efektleri daha hafif']],
   ['2.7.3','19 Aralık 2026',['“Güncellemeleri denetle” düğmesi her zaman çalışıyor; sonucu ekranda yazıyor','Güncellemeler yarım saatte bir denetleniyor; bir şey izlenmiyorsa 3 dakika sonra kendiliğinden geçiliyor','YiiTv logosunun altında sürüm numarası']],

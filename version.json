@@ -1,8 +1,7 @@
 {
- "version": "2.7.5",
+ "version": "2.7.6",
  "minShell": "2.6",
  "notes": [
-  "Tema arka planı ayrı katmanda: kaydırma TV’de çok daha akıcı",
-  "“Yağan efektler (kar, yaprak…)” seçeneği; TV’de varsayılan kapalı, tema renkleri ve karakter kalır"
+  "Samsung TV: adında boşluk ya da Türkçe karakter olan film/bölüm linkleri artık açılıyor"
  ]
 }
