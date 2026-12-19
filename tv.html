@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<script id="hotld">(function(){try{var BUILT='2.8.1',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
+<script id="hotld">(function(){try{var BUILT='2.8.2',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
 function nw(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y}return false}
 if(!nw(v,BUILT))return;if(localStorage.getItem('evtv:hotboot')==='1'){localStorage.removeItem(K);localStorage.removeItem('evtv:hotboot');return}
 document.write('<plaintext style="display:none">');var r=indexedDB.open('evtv-hot',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};
@@ -3951,28 +3951,34 @@ function epgMatch(title){
   return{teams:a+' – '+b,comp,a,b};
 }
 const teamKey=x=>normQ(x).replace(/\b(fc|sk|cf|ac|afc|sc|as|ss|calcio|club|spor|kulübü|jk|bk|fk|cd|ud|rc|sv|vfl|vfb|tsg|1\.)\b/g,' ').replace(/[^\p{L}\p{N} ]/gu,' ').replace(/\s+/g,' ').trim().split(' ').filter(w=>w.length>2).slice(0,2).join(' ');
-async function epgLoad(force){
+let epgP=null;
+function epgLoad(force){if(epgP)return epgP;epgP=epgLoad2(force).finally(()=>{epgP=null});return epgP}   /* aynı anda tek tarama */
+const epgOut=c=>c.items.map(x=>({...x,when:new Date(x.ws),end:new Date(x.we),mine:x.urls.map(u=>byUrl.get(u)).filter(Boolean).map(c=>({c,tr:/^\s*[\[(|]?\s*tr\b/i.test(c.name+' '+(c.group||''))}))}));
+async function epgLoad2(force){
   const cr=xcreds();if(!cr)throw new Error('maç programı için Xtream (kullanıcı adı/şifre) ile giriş gerekiyor');
   const cache=await idb.get('epgm').catch(()=>null);
-  if(!force&&cache&&Date.now()-cache.at<2*3600e3&&cache.items){return cache.items.map(x=>({...x,when:new Date(x.ws),end:new Date(x.we),mine:x.urls.map(u=>byUrl.get(u)).filter(Boolean).map(c=>({c,tr:/^\s*[\[(|]?\s*tr\b/i.test(c.name+' '+(c.group||''))}))}))}
+  /* sağlayıcıyı yormamak için: önbellek 3 saat; elle yenileme en erken 20 dakikada bir */
+  if(cache&&cache.items&&(Date.now()-cache.at<(force?20*60e3:3*3600e3))){if(force)toast('Maç programı '+Math.round((Date.now()-cache.at)/60e3)+' dk önce güncellendi; sağlayıcıyı yormamak için 20 dk beklenir');return epgOut(cache)}
   /* spor kanalları: EPG kimliğine (yoksa sade ada) göre tekilleştir */
   const groups=new Map();
   for(const c of channels){if(c.kind!=='tv'||!ok(c)||!SPORTCH.test(c.name+' '+(c.group||'')))continue;
     const sid=(c.url.match(/\/(\d+)(?:\.\w+)?(?:\?.*)?$/)||[])[1];if(!sid)continue;
-    const k=c.eid||altKey(c.name);let g=groups.get(k);if(!g)groups.set(k,g={sid,chs:[]});g.chs.push(c)}
-  const list=[...groups.values()].slice(0,900);if(!list.length)throw new Error('listede spor kanalı bulunamadı');
+    const k=altKey(c.name)||c.eid;let g=groups.get(k);if(!g)groups.set(k,g={sid,chs:[]});g.chs.push(c)}
+  const list=[...groups.values()].sort((a,b)=>(/^\s*[\[(|]?\s*tr\b/i.test(b.chs[0].name+' '+(b.chs[0].group||''))-/^\s*[\[(|]?\s*tr\b/i.test(a.chs[0].name+' '+(a.chs[0].group||'')))).slice(0,400);if(!list.length)throw new Error('listede spor kanalı bulunamadı');
   const api=`${cr.base}/player_api.php?username=${encodeURIComponent(cr.u)}&password=${encodeURIComponent(cr.p)}&action=get_short_epg&limit=14&stream_id=`;
-  const now=Date.now(),lo=now-4*3600e3,hi=now+26*3600e3,found=new Map();let done=0,withEpg=0;losLines=[];
-  const work=async g=>{try{const r=await fetchT(api+g.sid,15000);const j=await r.json();const L=(j&&j.epg_listings)||[];if(L.length)withEpg++;
+  const now=Date.now(),lo=now-4*3600e3,hi=now+26*3600e3,found=new Map();let done=0,withEpg=0,bad=0,stop=false;losLines=[];
+  const work=async g=>{if(stop)return;try{const r=await fetchT(api+g.sid,15000);if(!r.ok){if(++bad>=6)stop=true;return}const j=await r.json();const L=(j&&j.epg_listings)||[];if(L.length){withEpg++;bad=0}else if(withEpg&&++bad>=25)stop=true;   /* art arda boş/hatalı cevap: sağlayıcı kısıtlıyor, dur */
       for(const e of L){const st=(+e.start_timestamp||Date.parse(e.start))*(+e.start_timestamp?1000:1),en=(+e.stop_timestamp||Date.parse(e.end||e.stop))*(+e.stop_timestamp?1000:1);
         if(!(st>0)||en<lo||st>hi)continue;const title=epgTitle(e.title);if(losLines.length<120)losLines.push(new Date(st).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})+' · '+g.chs[0].name+' · '+title);
         const m=epgMatch(title);if(!m)continue;
         const key=[teamKey(m.a),teamKey(m.b)].sort().join('|')+'@'+Math.round(st/(45*60e3));
         let x=found.get(key);if(!x)found.set(key,x={teams:m.teams,comp:m.comp,ws:st,we:en,urls:[]});if(!x.comp&&m.comp)x.comp=m.comp;
-        for(const c of g.chs)if(!x.urls.includes(c.url))x.urls.push(c.url)}}catch(e){}
+        for(const c of g.chs)if(!x.urls.includes(c.url))x.urls.push(c.url)}}catch(e){if(++bad>=6)stop=true}
     done++;if(done%10===0){const ms=$('#macS');if(ms)ms.textContent=`Spor kanallarının yayın akışı taranıyor… ${done}/${list.length}`}};
-  for(let i=0;i<list.length;i+=4){await Promise.all(list.slice(i,i+4).map(work));await wait(TVPERF?150:60)}
-  if(!withEpg)throw new Error('sağlayıcınız bu kanallar için yayın akışı (EPG) vermiyor');
+  for(let i=0;i<list.length&&!stop;i+=2){await Promise.all(list.slice(i,i+2).map(work));await wait(TVPERF?400:250)}
+  if(!withEpg){if(cache&&cache.items){toast('Yayın akışı şu an alınamadı; son bulunan program gösteriliyor');return epgOut(cache)}throw new Error(bad?'sağlayıcı şu an yayın akışı vermiyor (çok sık istek olabilir); 20-30 dakika sonra tekrar deneyin':'sağlayıcınız bu kanallar için yayın akışı (EPG) vermiyor')}
+  /* önceki taramada bulunup henüz bitmemiş maçları koru */
+  if(cache&&cache.items)for(const x of cache.items){if(x.we<Date.now())continue;const k=[teamKey(x.teams.split(' – ')[0]),teamKey(x.teams.split(' – ')[1]||'')].sort().join('|')+'@'+Math.round(x.ws/(45*60e3));if(!found.has(k))found.set(k,x)}
   const items=[...found.values()];await idb.set('epgm',{at:Date.now(),items}).catch(()=>{});
   return epgLoad(false);
 }
@@ -4400,7 +4406,8 @@ function profList(){
   const el=$('#profList');if(!el)return;
   el.innerHTML=profiles().map(p=>`<div class="prow"><span class="pav sm" style="background:${PCOL[p.id%PCOL.length]}">${esc((p.name[0]||'?').toLocaleUpperCase('tr'))}</span><b>${esc(p.name)}</b>${p.kids?' <small>(çocuk)</small>':''}${p.id===curProf?' <small>· açık</small>':''}${p.id?`<button class="btn f" data-pdel="${p.id}" style="margin-left:auto">Sil</button>`:''}</div>`).join('');
 }
-const VERSION='2.8.1',CHANGES=[
+const VERSION='2.8.2',CHANGES=[
+  ['2.8.2','19 Aralık 2026',['Maçlar: sağlayıcıyı yormayan yavaş tarama, aynı anda tek tarama; akış alınamazsa son program gösterilir']],
   ['2.8.1','19 Aralık 2026',['Maçlar artık sağlayıcınızın yayın akışından (EPG) bulunuyor: listenin tamamındaki dünya spor kanalları taranır, kategori fark etmez']],
   ['2.8','19 Aralık 2026',['Yeni: “Maçlar” — günün maç programı ve her maçın listenizdeki yayıncı kanalları; tıklayınca kanal açılır','Türkçe yayınlar başta; önemli ligler / kanalı olanlar / hepsi filtreleri; canlı maçlar işaretli']],
   ['2.7.7','19 Aralık 2026',['TV: açılıştaki ağır işler (liste yenileme, puanlar, IMDb) kumanda kullanılmadığı bir ana ertelendi; açılıştan sonra beklemeden gezinilebiliyor','TV’de liste en fazla 6 saatte bir kendiliğinden yenileniyor (Ayarlar’dan elle her zaman)','Kategori listesinde ve satırlarda kumandayla gezinme daha hızlı']],

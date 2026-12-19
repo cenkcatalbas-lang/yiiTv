@@ -1,7 +1,7 @@
 {
- "version": "2.8.1",
+ "version": "2.8.2",
  "minShell": "2.6",
  "notes": [
-  "Maçlar artık sağlayıcınızın yayın akışından (EPG) bulunuyor: listenin tamamındaki dünya spor kanalları taranır, kategori fark etmez"
+  "Maçlar: sağlayıcıyı yormayan yavaş tarama, aynı anda tek tarama; akış alınamazsa son program gösterilir"
  ]
 }
