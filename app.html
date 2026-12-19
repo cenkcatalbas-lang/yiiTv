@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<script id="hotld">(function(){try{var BUILT='2.8.2',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
+<script id="hotld">(function(){try{var BUILT='2.8.3',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
 function nw(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y}return false}
 if(!nw(v,BUILT))return;if(localStorage.getItem('evtv:hotboot')==='1'){localStorage.removeItem(K);localStorage.removeItem('evtv:hotboot');return}
 document.write('<plaintext style="display:none">');var r=indexedDB.open('evtv-hot',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};
@@ -3976,8 +3976,8 @@ async function epgLoad2(force){
   if(!withEpg){if(cache&&cache.items){toast('Yayın akışı şu an alınamadı; son bulunan program gösteriliyor');return epgOut(cache)}throw new Error(bad?'sağlayıcı şu an yayın akışı vermiyor (çok sık istek olabilir); 20-30 dakika sonra tekrar deneyin':'sağlayıcınız bu kanallar için yayın akışı (EPG) vermiyor')}
   /* önceki taramada bulunup henüz bitmemiş maçları koru */
   if(cache&&cache.items)for(const x of cache.items){if(x.we<Date.now())continue;const k=[teamKey(x.teams.split(' – ')[0]),teamKey(x.teams.split(' – ')[1]||'')].sort().join('|')+'@'+Math.round(x.ws/(45*60e3));if(!found.has(k))found.set(k,x)}
-  const items=[...found.values()];await idb.set('epgm',{at:Date.now(),items}).catch(()=>{});
-  return epgLoad(false);
+  const items=[...found.values()],fresh={at:Date.now(),items};await idb.set('epgm',fresh).catch(()=>{});
+  return epgOut(fresh);
 }
 
 async function losLoad(force){
@@ -4403,8 +4403,8 @@ function profList(){
   const el=$('#profList');if(!el)return;
   el.innerHTML=profiles().map(p=>`<div class="prow"><span class="pav sm" style="background:${PCOL[p.id%PCOL.length]}">${esc((p.name[0]||'?').toLocaleUpperCase('tr'))}</span><b>${esc(p.name)}</b>${p.kids?' <small>(çocuk)</small>':''}${p.id===curProf?' <small>· açık</small>':''}${p.id?`<button class="btn f" data-pdel="${p.id}" style="margin-left:auto">Sil</button>`:''}</div>`).join('');
 }
-const VERSION='2.8.2',CHANGES=[
-  ['2.8.2','19 Aralık 2026',['Maçlar: sağlayıcıyı yormayan yavaş tarama, aynı anda tek tarama; akış alınamazsa son program gösterilir']],
+const VERSION='2.8.3',CHANGES=[
+  ['2.8.3','19 Aralık 2026',['Maçlar: sağlayıcıyı yormayan yavaş tarama, aynı anda tek tarama; akış alınamazsa son program gösterilir']],
   ['2.8.1','19 Aralık 2026',['Maçlar artık sağlayıcınızın yayın akışından (EPG) bulunuyor: listenin tamamındaki dünya spor kanalları taranır, kategori fark etmez']],
   ['2.8','19 Aralık 2026',['Yeni: “Maçlar” — günün maç programı ve her maçın listenizdeki yayıncı kanalları; tıklayınca kanal açılır','Türkçe yayınlar başta; önemli ligler / kanalı olanlar / hepsi filtreleri; canlı maçlar işaretli']],
   ['2.7.7','19 Aralık 2026',['TV: açılıştaki ağır işler (liste yenileme, puanlar, IMDb) kumanda kullanılmadığı bir ana ertelendi; açılıştan sonra beklemeden gezinilebiliyor','TV’de liste en fazla 6 saatte bir kendiliğinden yenileniyor (Ayarlar’dan elle her zaman)','Kategori listesinde ve satırlarda kumandayla gezinme daha hızlı']],
