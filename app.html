@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<script id="hotld">(function(){try{var BUILT='2.7.3',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
+<script id="hotld">(function(){try{var BUILT='2.7.4',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
 function nw(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y}return false}
 if(!nw(v,BUILT))return;if(localStorage.getItem('evtv:hotboot')==='1'){localStorage.removeItem(K);localStorage.removeItem('evtv:hotboot');return}
 document.write('<plaintext style="display:none">');var r=indexedDB.open('evtv-hot',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};
@@ -195,6 +195,7 @@ header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:c
 #nxL{background:linear-gradient(90deg,transparent 45%,#000a);place-items:end;padding:0 4vw 18vh 4vw;z-index:60}#nxL .box{width:min(520px,92vw)}#pnext{margin-left:14px;min-height:40px;padding:6px 16px;white-space:nowrap}
 #skipB{position:absolute;right:4vw;bottom:20vh;z-index:5;min-height:52px;padding:10px 26px;font-size:1.15em;background:#fffe;color:#111;border:0;box-shadow:0 6px 24px #0008}#skipB:focus,#skipB:hover{outline:3px solid var(--acc,#e50914);outline-offset:3px}
 #trF:has(.trq){aspect-ratio:auto;height:auto;background:none}.trq{padding:12px 4px;display:flex;gap:28px;align-items:center;justify-content:space-between;min-height:220px}.trq p{font-size:1.15em}.trqr{background:#fff;padding:10px;border-radius:12px;flex:0 0 auto}.trqr svg{display:block;width:220px;height:220px}
+html.tvperf .bulb{animation:none!important}html.tvperf #fx{image-rendering:auto;width:100vw;height:100vh}
 #pctr,#ptools{display:none}
 #pmenu{position:absolute;z-index:6;min-width:240px;max-width:360px;max-height:55vh;overflow:auto;background:#141418f2;border:1px solid #fff2;border-radius:14px;padding:8px;box-shadow:0 12px 40px #000c}#pmenu[hidden]{display:none}#pmenu h5{margin:6px 10px 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#fff9}#pmenu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:#fff;font:inherit;font-size:16px;padding:10px 12px;border-radius:9px;cursor:pointer}#pmenu button:hover{background:#fff1}#pmenu button.on{font-weight:700}#pmenu i{width:18px;font-style:normal;color:var(--acc);text-align:center}#pmenu p{margin:4px 12px 8px;color:#fff9;font-size:14px}#ptools .pt.on{background:#fff;color:#111}
 html.mouse #pctr{display:flex;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);gap:clamp(24px,4.5vw,90px);align-items:center;z-index:4;transition:opacity .35s}
@@ -2629,7 +2630,15 @@ var qrcode = function() {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('evtv:'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
-  set(k,v){try{localStorage.setItem('evtv:'+k,JSON.stringify(v));return true}catch(e){return false}}};
+  set(k,v){try{localStorage.setItem('evtv:'+k,JSON.stringify(v));return true}catch(e){return false}},
+  /* büyük önbellekler: her değişiklikte değil, sakin bir anda toplu kaydet (TV'de takılmayı önler) */
+  lazy(k,v){store._q[k]=v;clearTimeout(store._t);store._t=setTimeout(store.flush,4000)},
+  flush(){const q=store._q;store._q={};for(const k in q)store.set(k,q[k])},_q:{},_t:0};
+addEventListener('pagehide',()=>store.flush());document.addEventListener('visibilitychange',()=>{if(document.hidden)store.flush()});
+/* TV (Samsung / Android TV): daha hafif çalış */
+const TVPERF=!!(window.tizen||window.yiiAndroid);if(TVPERF)document.documentElement.classList.add('tvperf');
+let uiAct=0;['keydown','pointerdown','wheel'].forEach(ev=>document.addEventListener(ev,()=>{uiAct=Date.now()},{capture:true,passive:true}));
+const uiBusy=()=>Date.now()-uiAct<2500;
 /* büyük listeler için tarayıcı veritabanı (IndexedDB) */
 let dbp=null;
 const db=()=>dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('evtv',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
@@ -2865,8 +2874,8 @@ async function imdbRating(x,id){
   if(!id||!omdbKey())return 0;
   const j=await omdb({i:id});if(!j||j.__bad||j.Response==='False')return 0;
   const r=parseFloat(j.imdbRating);if(!(r>0))return 0;
-  imdbMap[favKey(x)]=r;const ks=Object.keys(imdbMap);if(ks.length>6000)delete imdbMap[ks[0]];store.set('imdb',imdbMap);
-  const v=parseInt(String(j.imdbVotes||'').replace(/[^\d]/g,''))||0;imdbV[favKey(x)]=v;store.set('imdbv',imdbV);
+  imdbMap[favKey(x)]=r;const ks=Object.keys(imdbMap);if(ks.length>6000)delete imdbMap[ks[0]];store.lazy('imdb',imdbMap);
+  const v=parseInt(String(j.imdbVotes||'').replace(/[^\d]/g,''))||0;imdbV[favKey(x)]=v;store.lazy('imdbv',imdbV);
   document.querySelectorAll(`[data-k="${x.isS?'s'+x.id:'c'+x.no}"] .art`).forEach(a=>{const b=a.querySelector('.rt');const h=`<span class="rt imdb">IMDb ${r.toFixed(1)}</span>`;if(b)b.outerHTML=h;else a.insertAdjacentHTML('afterbegin',h)});
   return r;
 }
@@ -2884,14 +2893,14 @@ async function imdbJob(){
     let added=0;
     for(const x of cand){
       if(bud.n>=MAX)break;
-      while(document.hidden||!$('#player').hidden)await wait(5000);
+      while(document.hidden||!$('#player').hidden||(TVPERF&&uiBusy()))await wait(TVPERF&&$('#player').hidden&&!document.hidden?1500:5000);
       const key=favKey(x);imdbTried[key]=Date.now();
       const f=await tmdbFind(x);
       if(f&&f.id){const e=await tmdb((x.isS?'/tv/':'/movie/')+f.id+'/external_ids',{});const id=e&&!e.__bad&&e.imdb_id;
         if(id){bud.n++;store.set('imdbb',bud);if(await imdbRating(x,id))added++}}
-      if(Object.keys(imdbTried).length%20===0)store.set('imdbt',imdbTried);
+      store.lazy('imdbt',imdbTried);
       if(added&&added%30===0&&$('#player').hidden&&(view==='film'||view==='dizi')&&catKey==='*'&&!openS&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#rows')))render();
-      await wait(1200);
+      await wait(TVPERF?3000:1200);
     }
     store.set('imdbt',imdbTried);
     if(added&&$('#player').hidden&&(view==='film'||view==='dizi')&&!openS&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#rows')))render();
@@ -2908,7 +2917,7 @@ async function tmdbFind(x){
   if(j&&!j.__bad&&!(j.results||[]).length&&y){delete p.year;delete p.first_air_date_year;j=await tmdb(tv?'/search/tv':'/search/movie',p)}
   if(!j||j.__bad)return null;
   const r=(j.results||[])[0],v=r?{id:r.id,poster:r.poster_path||'',g:r.genre_ids||[]}:{};tmdbCache[ck]=v;
-  const ks=Object.keys(tmdbCache);if(ks.length>4000)delete tmdbCache[ks[0]];store.set('tmdbc',tmdbCache);return v;
+  const ks=Object.keys(tmdbCache);if(ks.length>4000)delete tmdbCache[ks[0]];store.lazy('tmdbc',tmdbCache);return v;
 }
 async function tmdbInfo(c){
   const f=await tmdbFind(c);if(!f||!f.id)return null;const tv=!!c.isS,base=(tv?'/tv/':'/movie/')+f.id;
@@ -2929,7 +2938,7 @@ function tpump(){
   tmdbFind(x).then(f=>{if(f&&f.poster){const u=TIMG+f.poster;x.logo=u;x.multi=false;
       document.querySelectorAll(`[data-k="${x.isS?'s'+x.id:'c'+x.no}"] .art`).forEach(a=>{const im=a.querySelector('img');if(im){im.classList.remove('w');im.src=u}else a.insertAdjacentHTML('beforeend',`<img src="${esc(u)}" alt="" onerror="this.remove()">`)});
       if(heroC===x)hero(x)}else x.tq=0})
-    .finally(()=>{tBusy=false;setTimeout(tpump,120)});
+    .finally(()=>{tBusy=false;setTimeout(tpump,!$('#player').hidden?3000:uiBusy()?900:TVPERF?300:120)});
 }
 function wantPoster(s){
   if(s.adult)return;
@@ -2945,7 +2954,7 @@ function pump(){
     .then(r=>r.status===404?{}:r.ok?r.json():Promise.reject(r.status))
     .then(j=>{
       const u=(j&&j.image&&(j.image.medium||j.image.original))||'';
-      posterCache[k]=u;store.set('posters',posterCache);
+      posterCache[k]=u;store.lazy('posters',posterCache);
       if(u){s.logo=u;document.querySelectorAll(`[data-k="s${s.id}"] .art`).forEach(a=>{const im=a.querySelector('img');if(im){im.classList.remove('w');im.src=u}else a.insertAdjacentHTML('beforeend',`<img src="${esc(u)}" alt="" onerror="this.remove()">`)});if(heroC===s)hero(s)}
     })
     .catch(()=>{s.pq=0})
@@ -3100,7 +3109,7 @@ async function toTR(text){
   for(const p of parts.slice(0,4)){const t=await gtr(p);if(!t)return '';out.push(t)}
   const r=out.join(' ');
   const keys=Object.keys(trCache);if(keys.length>300)delete trCache[keys[0]];
-  trCache[k]=r;store.set('trcache',trCache);return r;
+  trCache[k]=r;store.lazy('trcache',trCache);return r;
 }
 async function fetchInfo(c){
   if(tmdbKey()&&!c.adult){const t=await tmdbInfo(c);if(t&&(t.plot||t.cast)){if(c.kind==='film'&&!t.rating&&c.rt)t.rating=c.rt;return t}}
@@ -4202,7 +4211,8 @@ function profList(){
   const el=$('#profList');if(!el)return;
   el.innerHTML=profiles().map(p=>`<div class="prow"><span class="pav sm" style="background:${PCOL[p.id%PCOL.length]}">${esc((p.name[0]||'?').toLocaleUpperCase('tr'))}</span><b>${esc(p.name)}</b>${p.kids?' <small>(çocuk)</small>':''}${p.id===curProf?' <small>· açık</small>':''}${p.id?`<button class="btn f" data-pdel="${p.id}" style="margin-left:auto">Sil</button>`:''}</div>`).join('');
 }
-const VERSION='2.7.3',CHANGES=[
+const VERSION='2.7.4',CHANGES=[
+  ['2.7.4','19 Aralık 2026',['TV’de hız: afiş/IMDb önbellekleri artık toplu kaydediliyor (takılmalar giderildi)','Arka plan işleri menülerde gezerken ve izlerken bekliyor','TV’de kar/ışık efektleri daha hafif']],
   ['2.7.3','19 Aralık 2026',['“Güncellemeleri denetle” düğmesi her zaman çalışıyor; sonucu ekranda yazıyor','Güncellemeler yarım saatte bir denetleniyor; bir şey izlenmiyorsa 3 dakika sonra kendiliğinden geçiliyor','YiiTv logosunun altında sürüm numarası']],
   ['2.7.2','19 Aralık 2026',['Kumandayla üst sekmelerde ve Ayarlar’da (M3U metni dahil) yazı kutularında takılma düzeltildi','TV’de yazı kutularında ekran klavyesi artık OK’a basınca açılıyor']],
   ['2.7','16 Aralık 2026',['Otomatik güncelleme: Samsung TV, Android TV ve Windows sürümleri yeni sürümü kendiliğinden indirir, yeniden kurulum gerekmez','Ayarlar → Sürüm: “Güncellemeleri denetle”']],
@@ -4325,7 +4335,7 @@ function seasonAuto(){if(store.get('special',true)!==false){const sp=specialToda
 const seasonNow=()=>{const v=store.get('season','auto');return v==='off'?null:v==='auto'?seasonAuto():(SEASONS[v]?v:seasonAuto())};
 let fxParts=[],fxSeason=null,fxRaf=0,fxLast=0;
 const fxCv=$('#fx'),fxCtx=fxCv&&fxCv.getContext?fxCv.getContext('2d'):null,noMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function fxSize(){if(!fxCv)return;fxCv.width=window.innerWidth;fxCv.height=window.innerHeight}
+function fxSize(){if(!fxCv)return;const k=TVPERF?.5:1;fxCv.width=Math.round(window.innerWidth*k);fxCv.height=Math.round(window.innerHeight*k)}
 function fxNew(t,top){const W=fxCv.width,H=fxCv.height,r=Math.random;
   const p={x:r()*W,y:top?-20-r()*H*0.2:r()*H,rot:r()*6.3,vr:(r()-.5)*.03};
   if(t==='snow'){p.r=1+r()*3.2;p.vy=.4+p.r*.35;p.vx=(r()-.5)*.4;p.a=.45+r()*.5}
@@ -4338,7 +4348,7 @@ function fxNew(t,top){const W=fxCv.width,H=fxCv.height,r=Math.random;
   return p}
 function fxFrame(ts){
   fxRaf=requestAnimationFrame(fxFrame);
-  if(ts-fxLast<33)return;fxLast=ts;
+  if(ts-fxLast<(TVPERF?50:33))return;fxLast=ts;
   if(document.hidden||!$('#player').hidden||!fxSeason)return;
   const S=SEASONS[fxSeason],c=fxCtx,W=fxCv.width,H=fxCv.height;c.clearRect(0,0,W,H);
   for(let i=0;i<fxParts.length;i++){let p=fxParts[i];
@@ -4381,7 +4391,7 @@ function applySeason(){
   const so=$('#specialOn');if(so)so.checked=store.get('special',true)!==false;
   if(!fxCtx)return;fxSize();fxCtx.clearRect(0,0,fxCv.width,fxCv.height);
   if(!S||noMotion){fxParts=[];return}
-  fxParts=Array.from({length:S.n},()=>fxNew(S.type,false));
+  fxParts=Array.from({length:TVPERF?Math.ceil(S.n*.6):S.n},()=>fxNew(S.type,false));
   if(!fxRaf)fxRaf=requestAnimationFrame(fxFrame);
 }
 window.addEventListener('resize',()=>{fxSize();garland()});

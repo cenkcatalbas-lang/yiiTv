@@ -1,9 +1,9 @@
 {
- "version": "2.7.3",
+ "version": "2.7.4",
  "minShell": "2.6",
  "notes": [
-  "“Güncellemeleri denetle” düğmesi her zaman çalışıyor; sonucu ekranda yazıyor",
-  "Güncellemeler yarım saatte bir denetleniyor; bir şey izlenmiyorsa 3 dakika sonra kendiliğinden geçiliyor",
-  "YiiTv logosunun altında sürüm numarası"
+  "TV’de hız: afiş/IMDb önbellekleri artık toplu kaydediliyor (takılmalar giderildi)",
+  "Arka plan işleri menülerde gezerken ve izlerken bekliyor",
+  "TV’de kar/ışık efektleri daha hafif"
  ]
 }
