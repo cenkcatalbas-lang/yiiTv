@@ -1,8 +1,8 @@
 {
- "version": "2.7",
+ "version": "2.7.1",
  "minShell": "2.6",
  "notes": [
-  "Otomatik güncelleme: Samsung TV, Android TV ve Windows sürümleri yeni sürümü kendiliğinden indirir, yeniden kurulum gerekmez",
-  "Ayarlar → Sürüm: “Güncellemeleri denetle”"
+  "Kumandayla üst sekmelerde gezerken arama kutusunda takılma düzeltildi",
+  "TV’de yazı kutularında ekran klavyesi artık OK’a basınca açılıyor"
  ]
 }
