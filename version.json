@@ -1,8 +1,8 @@
 {
- "version": "2.7.1",
+ "version": "2.7.2",
  "minShell": "2.6",
  "notes": [
-  "Kumandayla üst sekmelerde gezerken arama kutusunda takılma düzeltildi",
+  "Kumandayla üst sekmelerde ve Ayarlar’da (M3U metni dahil) yazı kutularında takılma düzeltildi",
   "TV’de yazı kutularında ekran klavyesi artık OK’a basınca açılıyor"
  ]
 }

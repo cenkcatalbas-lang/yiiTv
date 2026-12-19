@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<script id="hotld">(function(){try{var BUILT='2.7.1',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
+<script id="hotld">(function(){try{var BUILT='2.7.2',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
 function nw(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y}return false}
 if(!nw(v,BUILT))return;if(localStorage.getItem('evtv:hotboot')==='1'){localStorage.removeItem(K);localStorage.removeItem('evtv:hotboot');return}
 document.write('<plaintext style="display:none">');var r=indexedDB.open('evtv-hot',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};
@@ -4169,8 +4169,14 @@ document.addEventListener('keydown',e=>{
   }
   const dir={37:'L',38:'U',39:'R',40:'D'}[k];if(!dir)return;
   /* yazı kutusunda sağ/sol: imleç kenardaysa (ya da kutu boşsa / TV'de yazma açılmamışsa) bir sonraki öğeye geç; yoksa imleç hareket etsin */
-  if(typing){if(ae.tagName==='TEXTAREA')return;
-    if(dir==='L'||dir==='R'){let edge=true;try{const v=ae.value||'',a=ae.selectionStart,b=ae.selectionEnd;if(!ae.readOnly&&a!=null)edge=dir==='L'?(a===0&&b===0):(a>=v.length)}catch(e){}if(!edge)return}}
+  if(typing){let edge=true;
+    try{const v=ae.value||'',a=ae.selectionStart,b=ae.selectionEnd;
+      if(!ae.readOnly&&a!=null){
+        if(dir==='L')edge=a===0&&b===0;
+        else if(dir==='R')edge=a>=v.length;
+        else if(ae.tagName==='TEXTAREA')edge=dir==='U'?v.lastIndexOf('\n',a-1)<0:v.indexOf('\n',b)<0;   /* çok satırlı kutu: ilk/son satırdaysa çık */
+      }}catch(e){}
+    if(!edge)return}
   e.preventDefault();nav(dir);
 });
 
@@ -4196,8 +4202,8 @@ function profList(){
   const el=$('#profList');if(!el)return;
   el.innerHTML=profiles().map(p=>`<div class="prow"><span class="pav sm" style="background:${PCOL[p.id%PCOL.length]}">${esc((p.name[0]||'?').toLocaleUpperCase('tr'))}</span><b>${esc(p.name)}</b>${p.kids?' <small>(çocuk)</small>':''}${p.id===curProf?' <small>· açık</small>':''}${p.id?`<button class="btn f" data-pdel="${p.id}" style="margin-left:auto">Sil</button>`:''}</div>`).join('');
 }
-const VERSION='2.7.1',CHANGES=[
-  ['2.7.1','19 Aralık 2026',['Kumandayla üst sekmelerde gezerken arama kutusunda takılma düzeltildi','TV’de yazı kutularında ekran klavyesi artık OK’a basınca açılıyor']],
+const VERSION='2.7.2',CHANGES=[
+  ['2.7.2','19 Aralık 2026',['Kumandayla üst sekmelerde ve Ayarlar’da (M3U metni dahil) yazı kutularında takılma düzeltildi','TV’de yazı kutularında ekran klavyesi artık OK’a basınca açılıyor']],
   ['2.7','16 Aralık 2026',['Otomatik güncelleme: Samsung TV, Android TV ve Windows sürümleri yeni sürümü kendiliğinden indirir, yeniden kurulum gerekmez','Ayarlar → Sürüm: “Güncellemeleri denetle”']],
   ['2.6','16 Aralık 2026',['Windows sürümünde dublaj (ses dili) seçimi; tarayıcıda seçilemiyorsa VLC’ye yönlendirme','Android TV: film ve dizilerde TV’nin kendi oynatıcısı; dublaj (ses dili) ve gömülü altyazı seçimi, AC3/DTS ses','Android TV / Google TV sürümü (TCL vb.): kumanda tuşları, VLC for Android ile açma, fragmanlar YouTube uygulamasında']],
   ['2.5','13 Aralık 2026',['Canlı TV’de fareyle oynatıcı düğmelerinin kaybolup geri gelmemesi düzeltildi','Aramadan bir diziye girdikten sonra yeni arama yapınca eski dizinin içinde aranması düzeltildi','Fragmanlardaki “Hata 153” düzeltildi: Windows’ta ayrı pencerede, TV’de YouTube uygulamasında, tarayıcıda YouTube’da açılıyor','Filmler ve dizilerde TR ile başlayan kategoriler özel listelerden hemen sonra','Takip ettiğiniz dizilere yeni bölüm gelince bildirim ve “Yeni bölüm gelenler” kategorisi','Açılmayan kanal ya da filmde listedeki diğer kaynak (HD/FHD/yedek) kendiliğinden deneniyor','Aramada adı birebir uyan içerik en üstte; aramadan bir diziye girince sezon ve bölümler açılıyor','Fareyle kullanım için oynatıcı düğmeleri: 10 sn geri/ileri, önceki/sonraki, oynat/duraklat, altyazı, ses, hız, ses seviyesi, tam ekran','Dizilerde “Jeneriği atla / Özeti atla” (TheIntroDB ya da kendi işaretiniz), istenirse otomatik','Aramada dizi bölümleri tek tek değil, dizi olarak çıkar; Türk (yerli) içerik en üstte','Oynatıcıda “Sonraki bölüm” düğmesi','Dizilerde bölüm sonunda “Sonraki bölüm” sorusu (15 sn geri sayım, istenirse iptal)','Tam ekranda yandaki kaydırma çubuğu gizlendi','“VLC ile aç” (bilgisayar ve tarayıcı sürümünde): açılmayan ya da sesi gelmeyen içerikler için; kaldığınız yer ve internet altyazısı aktarılır','Film ve dizilerde fareyle zaman çubuğuna tıklayıp ya da sürükleyip istenen ana gitme','Yayın içi altyazı çevirisi (canlı TV, film ve dizi) şimdilik kaldırıldı; çeviri sadece OpenSubtitles’tan indirilen İngilizce altyazıda','Film ve dizilerde internetten altyazı (OpenSubtitles): arama, ±0,5 sn kaydırma, cihazda saklama','İngilizce altyazıyı Türkçeye çevirme','İsteğe bağlı OpenSubtitles girişi (günde 20 indirme)']],
@@ -4262,11 +4268,12 @@ setTimeout(()=>hotCheck(false),20000);setInterval(()=>{if($('#player').hidden)ho
 /* TV kumandası: yazı kutularına gelince ekran klavyesi hemen açılmasın; OK'a basınca açılsın */
 if(window.tizen||window.yiiAndroid){
   const arm=el=>{el.readOnly=true};
-  document.addEventListener('focusin',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&/^(search|text|url|password|number|tel|email)?$/.test(t.type||'text')&&!t.dataset.kb)arm(t)});
-  document.addEventListener('focusout',e=>{const t=e.target;if(t&&t.tagName==='INPUT'){if(t.dataset.kb){delete t.dataset.kb}t.readOnly=false}});
+  const isTxt=t=>t&&(t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&/^(search|text|url|password|number|tel|email)?$/.test(t.type||'text')));
+  document.addEventListener('focusin',e=>{const t=e.target;if(isTxt(t)&&!t.dataset.kb)arm(t)});
+  document.addEventListener('focusout',e=>{const t=e.target;if(isTxt(t)){if(t.dataset.kb){delete t.dataset.kb}t.readOnly=false}});
   const open=t=>{t.dataset.kb='1';t.readOnly=false;t.blur();setTimeout(()=>{t.dataset.kb='1';t.focus();try{const n=t.value.length;t.setSelectionRange(n,n)}catch(e){}},30)};
-  document.addEventListener('keydown',e=>{const t=document.activeElement;if(e.keyCode===13&&t&&t.tagName==='INPUT'&&t.readOnly){e.preventDefault();e.stopImmediatePropagation();open(t)}},true);
-  document.addEventListener('click',e=>{const t=e.target;if(t&&t.tagName==='INPUT'&&t.readOnly)open(t)},true);
+  document.addEventListener('keydown',e=>{const t=document.activeElement;if(e.keyCode===13&&isTxt(t)&&t.readOnly){e.preventDefault();e.stopImmediatePropagation();open(t)}},true);
+  document.addEventListener('click',e=>{const t=e.target;if(isTxt(t)&&t.readOnly)open(t)},true);
 }
 const DESK=window.yiiDesktop||null;
 function osStat(){const el=$('#osSt');if(!el)return;const u=store.get('osuser','');el.textContent=u?`Giriş yapıldı: ${u} (günde 20 indirme)`:'Giriş yapılmadı (günde 5 indirme).';const w=$('#osWrap');if(w)w.hidden=!osKey()}
