@@ -1,7 +1,9 @@
 {
- "version": "2.7.6",
+ "version": "2.7.7",
  "minShell": "2.6",
  "notes": [
-  "Samsung TV: adında boşluk ya da Türkçe karakter olan film/bölüm linkleri artık açılıyor"
+  "TV: açılıştaki ağır işler (liste yenileme, puanlar, IMDb) kumanda kullanılmadığı bir ana ertelendi; açılıştan sonra beklemeden gezinilebiliyor",
+  "TV’de liste en fazla 6 saatte bir kendiliğinden yenileniyor (Ayarlar’dan elle her zaman)",
+  "Kategori listesinde ve satırlarda kumandayla gezinme daha hızlı"
  ]
 }

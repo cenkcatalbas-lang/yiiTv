@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<script id="hotld">(function(){try{var BUILT='2.7.6',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
+<script id="hotld">(function(){try{var BUILT='2.7.7',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
 function nw(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y}return false}
 if(!nw(v,BUILT))return;if(localStorage.getItem('evtv:hotboot')==='1'){localStorage.removeItem(K);localStorage.removeItem('evtv:hotboot');return}
 document.write('<plaintext style="display:none">');var r=indexedDB.open('evtv-hot',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};
@@ -2641,6 +2641,8 @@ addEventListener('pagehide',()=>store.flush());document.addEventListener('visibi
 const TVPERF=!!(window.tizen||window.yiiAndroid);if(TVPERF)document.documentElement.classList.add('tvperf');
 let uiAct=0;['keydown','pointerdown','wheel'].forEach(ev=>document.addEventListener(ev,()=>{uiAct=Date.now()},{capture:true,passive:true}));
 const uiBusy=()=>Date.now()-uiAct<2500;
+/* ağır bir işi: en az `ms` sonra, kumanda/fare 4 sn boyunca kullanılmadığında ve bir şey izlenmiyorken çalıştır */
+function whenIdle(fn,ms){setTimeout(function chk(){const pl=document.getElementById('player');if(Date.now()-uiAct<4000||(pl&&!pl.hidden)||document.hidden){setTimeout(chk,3000);return}try{fn()}catch(e){}},ms||0)}
 /* büyük listeler için tarayıcı veritabanı (IndexedDB) */
 let dbp=null;
 const db=()=>dbp||(dbp=new Promise((res,rej)=>{try{const r=indexedDB.open('evtv',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
@@ -2842,7 +2844,7 @@ function refresh(manual){
     if(heroC&&!heroC.isS)heroC=byUrl.get(heroC.url)||null;else if(heroC)heroC=openS;
     await idb.set('m3u',t);
     busy();if($('#player').hidden)render();status();
-    toast(`Liste güncellendi · ${vis().length} içerik`);loadRatings(true);xRefreshInfo();setTimeout(imdbJob,15000);
+    toast(`Liste güncellendi · ${vis().length} içerik`);whenIdle(()=>loadRatings(true),TVPERF?20000:0);xRefreshInfo();whenIdle(imdbJob,TVPERF?60000:15000);
   }).catch(()=>{busy();if(manual)status('Liste güncellenemedi; kayıtlı liste kullanılıyor. İnternet bağlantınızı ya da linkin geçerli olduğunu kontrol edin.')})
     .finally(()=>{refreshing=false});
 }
@@ -4124,6 +4126,18 @@ function nav(dir){
   const tr=cur&&cur.closest&&cur.closest('.track');
   if(tr&&dir==='R'){const cs=tr.children;if([...cs].indexOf(cur)>cs.length-6)moreCards(tr)}
   if(cur&&cur.closest&&cur.closest('#grid')&&dir==='D')fill();
+  const sb=TVPERF?'auto':'smooth';
+  /* hızlı yollar: kategori listesinde aşağı/yukarı ve satır içinde sağa/sola bütün ekranı taramadan komşuya geç (TV'de bekleme olmasın) */
+  if(cur&&cur.classList&&cur.classList.contains('cat')&&(dir==='U'||dir==='D')&&!$('.layer.open')){
+    let n=dir==='D'?cur.nextElementSibling:cur.previousElementSibling;
+    while(n&&!(n.classList&&n.classList.contains('cat')))n=dir==='D'?n.nextElementSibling:n.previousElementSibling;
+    if(n){n.focus({preventScroll:true});n.scrollIntoView({block:'nearest',behavior:sb});return}
+    if(dir==='D')return;
+  }
+  if(tr&&(dir==='L'||dir==='R')){
+    const n=dir==='R'?cur.nextElementSibling:cur.previousElementSibling;
+    if(n&&n.classList&&n.classList.contains('f')){n.focus({preventScroll:true});n.scrollIntoView({block:'nearest',inline:'nearest',behavior:sb});return}
+  }
   const items=[...scope.querySelectorAll('.f')].filter(el=>el.offsetParent!==null);
   if(!items.includes(cur)){items[0]?.focus();return}
   const r=cur.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
@@ -4138,7 +4152,7 @@ function nav(dir){
       if(d<bd){bd=d;best=el}}
     return best};
   const best=pick(true)||((dir==='L'||dir==='R')?pick(false):null);
-  if(best){best.focus({preventScroll:true});best.scrollIntoView({block:'nearest',inline:'nearest',behavior:'smooth'});if(dir==='U'&&!best.closest('.track,#grid,#side'))window.scrollTo({top:0,behavior:'smooth'})}
+  if(best){best.focus({preventScroll:true});best.scrollIntoView({block:'nearest',inline:'nearest',behavior:sb});if(dir==='U'&&!best.closest('.track,#grid,#side'))window.scrollTo({top:0,behavior:sb})}
 }
 document.addEventListener('keydown',e=>{
   const k=e.keyCode,ae=document.activeElement;
@@ -4197,7 +4211,7 @@ document.addEventListener('keydown',e=>{
 /* Samsung TV (Tizen) uygulamasına çevrildiğinde kumanda tuşlarını kaydeder; tarayıcıda etkisizdir */
 try{if(window.tizen&&tizen.tvinputdevice)['ChannelUp','ChannelDown','ColorF2Yellow','Info','ChannelList','MediaPlayPause','MediaPlay','MediaPause','MediaStop','MediaFastForward','MediaRewind','0','1','2','3','4','5','6','7','8','9'].forEach(n=>{try{tizen.tvinputdevice.registerKey(n)}catch(e){}})}catch(e){}
 
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&store.get('autoupd',true)!==false&&Date.now()-lastRef>30*60000)refresh(false);if($('#player').hidden)return;if(document.hidden){savePos();stopVid()}else if(plist[pi])start(plist[pi])});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&store.get('autoupd',true)!==false&&Date.now()-lastRef>(TVPERF?6*3600e3:30*60000))whenIdle(()=>refresh(false),TVPERF?20000:1000);if($('#player').hidden)return;if(document.hidden){savePos();stopVid()}else if(plist[pi])start(plist[pi])});
 function omdbStat(){const el=$('#omdbS');if(el)el.textContent=!omdbOwn()&&omdbKey()?'Durum: uygulamanın içindeki anahtar kullanılıyor ✓':omdbKey()?'Durum: anahtar kayıtlı ✓':'Durum: anahtar yok (IMDb puanı gösterilmiyor)'}
 function tmdbStat(){const el=$('#tmdbS');if(el)el.textContent=!tmdbOwn()&&tmdbKey()?'Durum: uygulamanın içindeki anahtar kullanılıyor ✓ (isterseniz kendi anahtarınızı girebilirsiniz)':tmdbKey()?'Durum: anahtar kayıtlı ✓ (afiş ve Türkçe bilgiler TMDB’den geliyor)':'Durum: anahtar yok (afişler TVmaze’den, bilgiler sağlayıcıdan ve Vikipedi’den geliyor)'}
 function profBtn(){const p=curP(),b=$('#profBtn');if(b){const a=b.querySelector('.av');a.textContent=(p.name[0]||'?').toLocaleUpperCase('tr');a.style.background=PCOL[p.id%PCOL.length];b.querySelector('.pn').textContent=p.name}const lb=$('#lockBtn');if(lb)lb.hidden=kidsMode()}
@@ -4216,7 +4230,8 @@ function profList(){
   const el=$('#profList');if(!el)return;
   el.innerHTML=profiles().map(p=>`<div class="prow"><span class="pav sm" style="background:${PCOL[p.id%PCOL.length]}">${esc((p.name[0]||'?').toLocaleUpperCase('tr'))}</span><b>${esc(p.name)}</b>${p.kids?' <small>(çocuk)</small>':''}${p.id===curProf?' <small>· açık</small>':''}${p.id?`<button class="btn f" data-pdel="${p.id}" style="margin-left:auto">Sil</button>`:''}</div>`).join('');
 }
-const VERSION='2.7.6',CHANGES=[
+const VERSION='2.7.7',CHANGES=[
+  ['2.7.7','19 Aralık 2026',['TV: açılıştaki ağır işler (liste yenileme, puanlar, IMDb) kumanda kullanılmadığı bir ana ertelendi; açılıştan sonra beklemeden gezinilebiliyor','TV’de liste en fazla 6 saatte bir kendiliğinden yenileniyor (Ayarlar’dan elle her zaman)','Kategori listesinde ve satırlarda kumandayla gezinme daha hızlı']],
   ['2.7.6','19 Aralık 2026',['Samsung TV: adında boşluk ya da Türkçe karakter olan film/bölüm linkleri artık açılıyor']],
   ['2.7.5','19 Aralık 2026',['Tema arka planı ayrı katmanda: kaydırma TV’de çok daha akıcı','“Yağan efektler (kar, yaprak…)” seçeneği; TV’de varsayılan kapalı, tema renkleri ve karakter kalır']],
   ['2.7.4','19 Aralık 2026',['TV’de hız: afiş/IMDb önbellekleri artık toplu kaydediliyor (takılmalar giderildi)','Arka plan işleri menülerde gezerken ve izlerken bekliyor','TV’de kar/ışık efektleri daha hafif']],
@@ -4414,10 +4429,12 @@ const tick=()=>{$('#clock').textContent=new Date().toLocaleTimeString('tr-TR',{h
   if(t){busy('Liste açılıyor…');await new Promise(r=>setTimeout(r,30));raw=t;channels=parse(t);index();busy()}
   else{const src=store.get('src','');if(src.startsWith('http'))fetch(src).then(r=>r.text()).then(x=>load(x,src)).catch(()=>{})}
   render();
-  if(raw&&store.get('autoupd',true)!==false)setTimeout(()=>refresh(false),1500);
+  /* açılış işleri: TV'de kumandayı bekletmesin diye kullanılmayan bir ana ertelenir */
+  const REFH=TVPERF?6:1;   /* liste en fazla kaç saatte bir yenilensin */
+  if(raw&&store.get('autoupd',true)!==false&&Date.now()-(+store.get('updAt',0)||0)>REFH*3600e3)whenIdle(()=>refresh(false),TVPERF?45000:1500);
   try{const r=await idb.get('ratings');if(r&&r.ratings){ratings=r.ratings;ratAt=r.ratAt||0;applyRatings();if(view!=='tv')render()}}catch(e){}
-  setTimeout(()=>loadRatings(false),4000);
-  setTimeout(imdbJob,20000);setTimeout(xRefreshInfo,6000);
+  whenIdle(()=>loadRatings(false),TVPERF?25000:4000);
+  whenIdle(imdbJob,TVPERF?90000:20000);setTimeout(xRefreshInfo,6000);
   profBtn();if(profiles().length>1)openProfiles();
   fsSetup();if(DESK&&store.get('startfull',false)===true)DESK.set(true);
 })();
