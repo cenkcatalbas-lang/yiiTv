@@ -1,7 +1,7 @@
 {
- "version": "2.8.3",
+ "version": "2.8.4",
  "minShell": "2.6",
  "notes": [
-  "Maçlar: sağlayıcıyı yormayan yavaş tarama, aynı anda tek tarama; akış alınamazsa son program gösterilir"
+  "Maçlar “?” ekranı: taranan kanal sayısı, ülkelere göre yayın akışı durumu ve yabancı kanallardan örnek başlıklar"
  ]
 }
