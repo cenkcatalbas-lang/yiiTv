@@ -1,7 +1,9 @@
 {
- "version": "2.10.2",
+ "version": "2.11",
  "minShell": "2.6",
  "notes": [
-  "“Son eklenenler” artık sağlayıcının verdiği gerçek eklenme tarihine göre sıralanır (filmler ve diziler); tarih yoksa eskisi gibi yayın numarasına göre"
+  "Son kanala dön: canlı yayında kumandada sol ok (◀), farede “Son kanal” düğmesi",
+  "Maç hatırlatması: Maçlar’da “⏰ Hatırlat”; maçtan 5 dakika önce ekranda uyarı ve kanala geçme düğmesi (uygulama açıkken)",
+  "Film ve dizilerde “Benzerleri” düğmesi: listenizde bulunan benzer içerikler"
  ]
 }

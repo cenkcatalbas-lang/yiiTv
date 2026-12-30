@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<script id="hotld">(function(){try{var BUILT='2.10.2',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
+<script id="hotld">(function(){try{var BUILT='2.11',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
 function nw(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y}return false}
 if(!nw(v,BUILT))return;if(localStorage.getItem('evtv:hotboot')==='1'){localStorage.removeItem(K);localStorage.removeItem('evtv:hotboot');return}
 document.write('<plaintext style="display:none">');var r=indexedDB.open('evtv-hot',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};
@@ -80,6 +80,7 @@ header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:c
     <div class="hrow">
       <button class="btn pri f" data-act="playHero"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>İzle</button>
       <button class="btn f" data-act="favHero" id="hFav">Favorilere ekle</button>
+      <button class="btn f" data-act="similar" id="hSim" hidden>Benzerleri</button>
       <button class="btn f" data-act="again" id="hAgain" hidden>Başka öner</button>
       <button class="btn f" data-act="trailer" id="hTr" hidden><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zm6 4v6l5-3z"/></svg>Fragman</button>
     </div>
@@ -203,6 +204,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 #macB{max-height:68vh;overflow:auto;margin-top:8px}.mrow{display:flex;gap:18px;padding:12px 6px;border-bottom:1px solid var(--line)}.mrow.live{background:#e5091412}.mt{flex:0 0 120px;font-size:1.3em;font-weight:800;font-variant-numeric:tabular-nums}.mt .lv{display:block;font-size:.55em;color:#fff;background:var(--acc);border-radius:6px;padding:2px 6px;margin-top:4px;width:max-content}.mi{flex:1;min-width:0}.mi b{font-size:1.15em}.mi small{display:block;color:var(--dim);margin:2px 0 6px}.mch{min-height:38px;padding:6px 12px;font-size:.95em}
 html{scroll-padding-top:var(--spt,0px)}.lay.has .side{top:var(--hh,76px)}html.hwrap header{position:relative}html.hwrap .lay.has .side{top:8px;max-height:calc((100vh - 16px) / var(--z,1))}
 .gcol{display:flex;flex-direction:column;gap:8px;margin-top:14px}#grpP{border:1px solid var(--line);border-radius:10px;padding:6px}#grpP div{padding:6px 10px;border-radius:7px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#grpP small{display:inline-block;min-width:30px}#grpP .on{background:#ffffff1f;color:var(--ink);font-weight:700}.gp{font-style:normal;color:var(--acc);margin-right:4px}.gedit{font-size:14px}#grpB{display:flex;flex-direction:column}#grpB .cat{color:var(--ink)}#grpB .cat b{width:22px;color:var(--acc)}#grpB .off{color:var(--dim);opacity:.6}#grpB .off span{text-decoration:line-through}.cat{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
+#remL{background:none;place-items:start end;padding:5vh 4vw;z-index:60}#remL .box{width:min(560px,92vw)}#remL .nxk{margin:0;color:var(--dim);font-size:.9em}#remL h3{margin:.2em 0 .3em}.rem.on{background:var(--acc);color:#fff}
 #pctr,#ptools{display:none}
 #pmenu{position:absolute;z-index:6;min-width:240px;max-width:360px;max-height:55vh;overflow:auto;background:#141418f2;border:1px solid #fff2;border-radius:14px;padding:8px;box-shadow:0 12px 40px #000c}#pmenu[hidden]{display:none}#pmenu h5{margin:6px 10px 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#fff9}#pmenu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:#fff;font:inherit;font-size:16px;padding:10px 12px;border-radius:9px;cursor:pointer}#pmenu button:hover{background:#fff1}#pmenu button.on{font-weight:700}#pmenu i{width:18px;font-style:normal;color:var(--acc);text-align:center}#pmenu p{margin:4px 12px 8px;color:#fff9;font-size:14px}#ptools .pt.on{background:#fff;color:#111}
 html.mouse #pctr{display:flex;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);gap:clamp(24px,4.5vw,90px);align-items:center;z-index:4;transition:opacity .35s}
@@ -326,6 +328,7 @@ textarea.fld{min-height:110px;font-family:ui-monospace,Consolas,monospace;font-s
 <div class="layer" id="macL"><div class="box" style="width:min(1300px,96vw)"><h3>⚽ Bugünkü maçlar</h3><div class="hrow"><button class="btn f" data-macf="imp">Önemli ligler</button><button class="btn f" data-macf="mine">Kanalı olanlar</button><button class="btn f" data-macf="all">Hepsi</button><button class="btn f" data-act="macRe">Yenile</button><button class="btn f" data-act="macTz">Saat düzelt</button><button class="btn f" data-act="macDiag">?</button><button class="btn pri f" data-act="close">Kapat</button></div><p class="note" id="macS"></p><div id="macB"></div></div></div>
 <div class="layer" id="grpL"><div class="box" style="width:min(560px,94vw)"><h3 id="grpH"></h3><div id="grpP"></div><div class="gcol"><button class="btn f" data-gact="up">▲ Yukarı taşı</button><button class="btn f" data-gact="down">▼ Aşağı taşı</button><button class="btn f" data-gact="pin">En üste sabitle</button><button class="btn f" data-gact="hide">Gizle</button><button class="btn pri f" data-act="close">Tamam</button></div></div></div>
 <div class="layer" id="grpM"><div class="box" style="width:min(900px,96vw)"><h3>Grupları düzenle</h3><div class="hrow"><button class="btn f" data-gbulk="tr">Yalnızca TR grupları</button><button class="btn f" data-gbulk="all">Hepsini göster</button><button class="btn f" data-gbulk="order">Sıralamayı sıfırla</button><button class="btn pri f" data-act="close">Tamam</button></div><p class="note" id="grpS"></p><div id="grpB"></div><p class="note">Taşımak ya da en üste sabitlemek için sol listede grubun üzerinde OK’a uzun basın (farede sağ tık).</p></div></div>
+<div class="layer" id="remL"><div class="box"><p class="nxk">⚽ Maç hatırlatması</p><h3 id="remH"></h3><p class="note" id="remP"></p><div class="hrow" id="remC"></div></div></div>
 <div class="layer" id="resL"><div class="box" style="width:min(560px,100%);text-align:center"><h3 id="resT"></h3><p class="note" id="resN"></p><div class="hrow" style="justify-content:center;margin-top:18px" id="resB"></div></div></div>
 <div class="layer" id="profL"><div class="box" style="width:min(980px,100%);text-align:center"><h3 style="font-size:34px;margin-bottom:22px">Kim izliyor?</h3><div id="profG"></div><p class="note" style="margin-top:18px">Profil eklemek ya da silmek için: Ayarlar → Profiller</p></div></div>
 <div class="layer" id="trL"><div class="box trbox"><p id="trT" class="note" style="margin:0 0 10px"></p><div id="trF"></div><div class="hrow" style="margin-top:14px"><button class="btn pri f" data-act="close" id="trC">Kapat</button><button class="btn f" id="trY" data-url="">YouTube’da aç</button></div></div></div>
@@ -3266,17 +3269,41 @@ function openExternal(url){
 }
 /* ---------- oyuncuya göre arama ---------- */
 let actorView=null,titleIdx=null;
+const tNm=t=>norm(cleanTitle(String(t||'')).replace(/\(\d{4}\)/,''));
+/* TMDB sonucunun listedeki karşılıkları (ad + yıl) */
+function inList(r,tv){
+  if(!titleIdx){titleIdx=new Map();const add=(k,x)=>{if(!k)return;let a=titleIdx.get(k);if(!a)titleIdx.set(k,a=[]);a.push(x)};
+    for(const c of channels)if(c.kind==='film')add(tNm(c.name),c);for(const s of series)add(tNm(s.name),s)}
+  const y=String(r.release_date||r.first_air_date||'').slice(0,4),out=new Set();
+  for(const t of [r.title,r.original_title,r.name,r.original_name]){if(!t)continue;
+    for(const h of titleIdx.get(tNm(t))||[]){if(!ok(h)||tv!==!!h.isS)continue;const hy=yearOf(h.name);if(y&&hy&&Math.abs(+y-+hy)>1)continue;out.add(h)}}
+  return[...out]}
+/* ---------- benzer film / diziler: TMDB önerilerinden listede bulunanlar; azsa aynı türden yüksek puanlılarla tamamlanır ---------- */
+async function similar(c){
+  if(!c)return;const x=c.ser||c,tv=!!x.isS;busy('Benzerleri aranıyor…');
+  let rec=[];const f=await tmdbFind(x);
+  if(f&&f.id){const b=(tv?'/tv/':'/movie/')+f.id,L={language:'tr-TR'},js=await Promise.all([tmdb(b+'/recommendations',L),tmdb(b+'/recommendations',{...L,page:2}),tmdb(b+'/similar',L)]);
+    for(const j of js)if(j&&!j.__bad)rec.push(...(j.results||[]))}
+  busy();
+  const kind=tv?'dizi':'film',hid=new Set((((store.get('grp',null)||{})[curProf+':'+kind])||{}).h||[]),isH=h=>hid.has((h.adult?'\u0001':'')+h.group)?1:0;
+  const used=new Set([tNm(x.name)]),out=[],take=h=>{const k=tNm(h.name);if(h===x||used.has(k))return;used.add(k);out.push(h)};
+  /* aynı filmin birden çok kopyası varsa: gizli olmayan ve Türkçe olan */
+  for(const r of rec){const h=inList(r,tv).sort((a,b)=>isH(a)-isH(b)||trRoot(a)-trRoot(b))[0];if(h&&!h.adult)take(h)}
+  const n=out.length;
+  if(n<12){const g=genresOf(x);if(g.length){const need=Math.min(2,g.length);
+    (tv?series:channels).filter(h=>(tv||h.kind==='film')&&ok(h)&&!h.adult&&!isH(h)).map(h=>[h,genresOf(h).filter(k=>g.includes(k)).length]).filter(a=>a[1]>=need)
+      .sort((a,b)=>b[1]-a[1]||scoreOf(b[0])-scoreOf(a[0])).slice(0,60).forEach(a=>{if(out.length<24)take(a[0])})}}
+  if(!out.length){toast(`Listenizde “${cleanTitle(x.name)}” benzeri bulunamadı`);return}
+  if(view!==kind){view=kind;catKey='*'}
+  actorView={t:`“${cleanTitle(x.name)}” benzerleri · listenizde olanlar`,l:out};
+  openS=null;query='';$('#q').value='';heroC=null;render();window.scrollTo({top:0});$('#rows .card')?.focus();
+}
 async function actorSearch(id,name){
   busy(`${name} aranıyor…`);const j=await tmdb(`/person/${id}/combined_credits`,{language:'tr-TR'});busy();
   if(!j||j.__bad){toast('Oyuncu bilgisi alınamadı');return}
-  const nm=t=>norm(cleanTitle(String(t||'')).replace(/\(\d{4}\)/,''));
-  if(!titleIdx){titleIdx=new Map();const add=(k,x)=>{if(!k)return;let a=titleIdx.get(k);if(!a)titleIdx.set(k,a=[]);a.push(x)};
-    for(const c of channels)if(c.kind==='film')add(nm(c.name),c);for(const s of series)add(nm(s.name),s)}
   const out=new Set();
   for(const r of [...(j.cast||[]),...(j.crew||[]).filter(x=>x.job==='Director')]){
-    const tv=r.media_type==='tv',y=String(r.release_date||r.first_air_date||'').slice(0,4);
-    for(const t of [r.title,r.original_title,r.name,r.original_name]){if(!t)continue;
-      for(const h of titleIdx.get(nm(t))||[]){if(!ok(h)||tv!==!!h.isS)continue;const hy=yearOf(h.name);if(y&&hy&&Math.abs(+y-+hy)>1)continue;out.add(h)}}
+    for(const h of inList(r,r.media_type==='tv'))out.add(h);
   }
   actorView={t:`${name} · listenizdeki film ve diziler`,l:[...out].sort((a,b)=>scoreOf(b)-scoreOf(a))};
   openS=null;query='';$('#q').value='';render();window.scrollTo({top:0});$('#rows .card')?.focus();
@@ -3356,7 +3383,7 @@ function hero(c){
   heroC=c;const h=$('#hero');
   if(!c){h.hidden=true;wantInfo(null);return}
   const tb=$('#hTr');if(tb)tb.hidden=!(c.kind!=='tv'&&tmdbKey());
-  const ag=$('#hAgain');if(ag)ag.hidden=!(lastPick&&c.kind!=='tv');
+  const sm=$('#hSim');if(sm)sm.hidden=!(c.kind!=='tv'&&!c.adult&&tmdbKey());const ag=$('#hAgain');if(ag)ag.hidden=!(lastPick&&c.kind!=='tv');
   h.hidden=false;h.style.setProperty('--h',c.h);$('#hArt').style.setProperty('--h',c.h);
   $('#hName').textContent=c.name;$('#hMeta').textContent=c.isS?`${c.group} · ${c.seasons.length>1?c.seasons.length+' sezon · ':''}${c.eps.length} bölüm`:c.kind==='tv'?`Kanal ${c.no} · ${c.group}`:c.ser?`${c.ser.name} · ${epLabel(c)}`:c.group;
   $('#hArt').innerHTML=art(c);$('#hFav').textContent=favs.has(favKey(c))?'Favorilerden çıkar':'Favorilere ekle';
@@ -3444,7 +3471,13 @@ function plan(u){
   else{if(M)t.push(['mpegts',u]);if(H)t.push(['hls',u]);t.push(['direct',u])}
   return t;
 }
+/* son kanala dön: 5 saniyeden uzun kalınan önceki canlı kanal (hızlı geçişler ve yedek kaynak denemeleri sayılmaz) */
+let lvCur='',lvAt=0,lvPrev='';
+function lvTrack(c,isAlt){if(!c||c.kind!=='tv'||c.url===lvCur)return;if(!isAlt&&lvCur&&(Date.now()-lvAt>5000||!lvPrev))lvPrev=lvCur;lvCur=c.url;lvAt=Date.now()}
+function lastCh(){const cu=curC&&curC.url;for(const u of [lvPrev,lvCur,...recent]){const c=u&&u!==cu&&byUrl.get(u);if(c&&c.kind==='tv'&&ok(c))return c}return null}
+function goLast(){const c=lastCh();if(!c){toast('Henüz önceki kanal yok');osd();return}lvAt=0;if(altSt)altSt=null;doPlay(c,0)}
 function start(c,at){
+  lvTrack(c,altNext);
   if(!altNext)altSt=null;altNext=false;
   stopVid();nxStop();nxAsked='';nxNo='';try{vid.playbackRate=1}catch(e){}startAt=at||0;segs=[];segFor='';creditsAt=0;hideSkip();if(c.ser)loadSegs(c);$('#perr').hidden=true;$('#spin').hidden=false;osd(c);curUrl=c.url;curC=c;
   recent=[c.url,...recent.filter(u=>u!==c.url)].slice(0,15);pset('recent',recent);if(c.ser)epTrack(c.ser);
@@ -3839,7 +3872,7 @@ function osd(c){
   $('#oName').textContent=c.ser?c.ser.name:c.name;$('#oMeta').textContent=c.ser?epLabel(c):`${c.kind==='tv'?c.no+' · ':''}${c.group}${favs.has(c.url)?' · Favori':''}`;
   const v=c.kind!=='tv',pb=$('#pbot'),ph=$('#phint');pb.hidden=!v;
   {const nb=$('#pnext'),n=v&&nextEp();if(nb){nb.hidden=!n;if(n)nb.title=epLabel(n)}}
-  ph.textContent=v?'OK: duraklat / oynat  ·  ◀ ▶: 10 sn geri / ileri (fareyle çubuğa tıklayarak da gidilir)  ·  ▲ ▼: altyazı ve ses  ·  '+(curC&&curC.ser?'CH+: sonraki bölüm  ·  CH−: önceki bölüm':'CH+ / CH−: sonraki / önceki')+'  ·  Geri: çık':'OK: altyazı ve ses  ·  ▲ ▼: kanal değiştir  ·  Geri: rehbere dön';
+  ph.textContent=v?'OK: duraklat / oynat  ·  ◀ ▶: 10 sn geri / ileri (fareyle çubuğa tıklayarak da gidilir)  ·  ▲ ▼: altyazı ve ses  ·  '+(curC&&curC.ser?'CH+: sonraki bölüm  ·  CH−: önceki bölüm':'CH+ / CH−: sonraki / önceki')+'  ·  Geri: çık':'OK: altyazı ve ses  ·  ▲ ▼: kanal değiştir  ·  ◀: son kanal  ·  Geri: rehbere dön';
   for(const el of osdEls())el.classList.remove('hide');updProg();pcDraw();
   clearTimeout(osdT);osdT=setTimeout(()=>{if(v&&times()[2])return;if(document.querySelector('#ptools:hover,#pctr:hover,#pbot:hover,#pmenu:hover')||!$('#pmenu')?.hidden)return osd(c);for(const el of osdEls())el.classList.add('hide')},4000);
 }
@@ -3868,7 +3901,7 @@ function pcDraw(){
   const pl=pc.querySelector('[data-pc="play"]');if(pl){pl.hidden=!v;const p=times()[2];const want=p?'play':'pause';if(pl.dataset.ic!==want){pl.dataset.ic=want;pl.innerHTML=IC[want];pl.title=p?'Oynat':'Duraklat'}}
   const t=$('#ptools');if(!t)return;
   const tg=(k,show)=>{const b=t.querySelector(`[data-pt="${k}"]`);if(b)b.hidden=!show};
-  tg('spd',v&&!av);tg('mpv',mpvOk());
+  tg('spd',v&&!av);tg('mpv',mpvOk());tg('last',!v&&!!lastCh());
   const vw=$('#pvolW');if(vw)vw.hidden=av;
   const sb=t.querySelector('[data-pt="spd"] b');if(sb)sb.textContent=(vid.playbackRate||1).toString().replace('.',',')+'x';
   const mb=t.querySelector('[data-pt="mute"]');if(mb){const m=vid.muted||vid.volume===0,w=m?'mute':'vol';if(mb.dataset.ic!==w){mb.dataset.ic=w;mb.innerHTML=IC[w]}}
@@ -3880,7 +3913,7 @@ function pcDraw(){
   const ctr=document.createElement('div');ctr.id='pctr';ctr.className='hide';
   ctr.innerHTML=[['rw','10 sn geri'],['prev','Önceki'],['play','Oynat / duraklat'],['next','Sonraki'],['ff','10 sn ileri']].map(([k,t])=>`<button data-pc="${k}" title="${t}" class="${k==='play'?'big':''}">${IC[k==='play'?'pause':k]}</button>`).join('');
   const tools=document.createElement('div');tools.id='ptools';tools.className='hide';
-  tools.innerHTML=`<button class="pt" data-pt="sub" title="Altyazı">${IC.sub}</button><button class="pt" data-pt="aud" title="Ses / Dublaj">${IC.aud}</button><button class="pt" data-pt="spd" title="Oynatma hızı">${IC.spd}<b>1x</b></button><div class="pvolw" id="pvolW"><button class="pt0" data-pt="mute" title="Sesi kapat / aç">${IC.vol}</button><input type="range" id="pvol" min="0" max="1" step="0.05" value="1" aria-label="Ses seviyesi"></div><span id="ptitle"></span><span class="sp"></span><button class="pt txt" data-pt="mpv" title="VLC ile aç">VLC</button><button class="pt" data-pt="fs" title="Tam ekran (F11)">${IC.fs}</button>`;
+  tools.innerHTML=`<button class="pt" data-pt="sub" title="Altyazı">${IC.sub}</button><button class="pt" data-pt="aud" title="Ses / Dublaj">${IC.aud}</button><button class="pt" data-pt="spd" title="Oynatma hızı">${IC.spd}<b>1x</b></button><div class="pvolw" id="pvolW"><button class="pt0" data-pt="mute" title="Sesi kapat / aç">${IC.vol}</button><input type="range" id="pvol" min="0" max="1" step="0.05" value="1" aria-label="Ses seviyesi"></div><span id="ptitle"></span><span class="sp"></span><button class="pt txt" data-pt="last" title="Önceki kanala dön (sol ok)">Son kanal</button><button class="pt txt" data-pt="mpv" title="VLC ile aç">VLC</button><button class="pt" data-pt="fs" title="Tam ekran (F11)">${IC.fs}</button>`;
   P.appendChild(ctr);P.appendChild(tools);
   const pm=document.createElement('div');pm.id='pmenu';pm.hidden=true;P.appendChild(pm);
   const vol=store.get('vol',1);try{vid.volume=Math.max(0,Math.min(1,+vol))}catch(e){}
@@ -3929,6 +3962,7 @@ function pcAct(k){
   else if(k==='next'){if(c.ser)nxGo();else zap(1)}else if(k==='prev')zap(-1);
   else if(k==='sub'||k==='aud'||k==='spd'){pmOpen(k);return}
   else if(k==='mute'){if(vid.muted||vid.volume===0){vid.muted=false;if(vid.volume===0)vid.volume=0.5}else vid.muted=true}
+  else if(k==='last'){goLast();return}
   else if(k==='mpv')mpvOpen();else if(k==='fs')fsToggle();
   if(k!=='mpv'&&!$('#player').hidden){osd();setTimeout(pcDraw,250)}
 }
@@ -4123,6 +4157,28 @@ async function losLoad(force){
     losData=list;losAt=Date.now();
   }catch(e){losErr=String(e&&e.message||e);if(/Failed to fetch|NetworkError|Load failed|abort/i.test(losErr))losErr=hotKind()?'siteye bağlanılamadı':'tarayıcı sürümünde site okunamıyor (Windows, Samsung ya da Android TV sürümünü kullanın)'}
 }
+/* ---------- maç hatırlatması: başlamadan 5 dk önce ekranda uyarı (yalnızca uygulama açıkken) ---------- */
+let rems=(store.get('macrem',[])||[]).filter(x=>x.when>Date.now()-3*3600e3);
+const remKey=x=>[teamKey(x.a||x.teams.split(' – ')[0]),teamKey(x.b||x.teams.split(' – ')[1]||'')].sort().join('|');
+const remOf=x=>rems.find(r=>r.k===remKey(x)&&Math.abs(r.when-x.when.getTime())<6*3600e3);
+const remSave=()=>store.set('macrem',rems);
+function remToggle(i){const x=(window.__macX||[])[i];if(!x)return;const o=remOf(x);
+  if(o){rems=rems.filter(r=>r!==o);toast('Hatırlatma kaldırıldı: '+x.teams)}
+  else{rems.push({k:remKey(x),teams:x.teams,comp:x.comp||'',when:x.when.getTime(),ch:x.mine.slice(0,6).map(m=>({u:m.c.url,n:m.c.name}))});toast('Maçtan 5 dakika önce hatırlatılacak: '+x.teams)}
+  remSave();const b=$(`[data-rem="${i}"]`);if(b)remBtn(b,!o)}
+function remBtn(b,on){b.classList.toggle('on',on);b.textContent=on?'✓ Hatırlatılacak':'⏰ Hatırlat'}
+let remT=0,remCh=[];
+function remTick(){
+  if(!rems.length)return;const now=Date.now(),n0=rems.length;rems=rems.filter(r=>r.when>now-3*3600e3);
+  const r=rems.find(r=>!r.done&&r.when-5*60e3-5000<=now&&now<r.when+20*60e3);if(!r){if(rems.length!==n0)remSave();return}
+  const ae=document.activeElement;if($('.layer.open')||document.hidden||(ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName)&&!ae.readOnly&&ae.value))return;   /* başka pencere açıkken bekle */
+  r.done=1;remSave();const m=Math.round((r.when-now)/60e3);
+  $('#remH').textContent=r.teams;$('#remP').textContent=`${r.comp?r.comp+' · ':''}${m>0?m+' dakika sonra başlıyor':m===0?'Şimdi başlıyor':'Başladı'}`;
+  const seen=new Set();remCh=r.ch.map(x=>byUrl.get(x.u)||channels.find(c=>c.kind==='tv'&&c.name===x.n)).filter(c=>c&&ok(c)&&!seen.has(c)&&seen.add(c)).slice(0,3);
+  $('#remC').innerHTML='<button class="btn f" data-remx="-1">Kapat</button>'+remCh.map((c,i)=>`<button class="btn${i?'':' pri'} f" data-remx="${i}">▶ ${esc(c.name)}</button>`).join('');
+  openLayer('#remL');clearTimeout(remT);remT=setTimeout(()=>{if($('#remL').classList.contains('open'))closeLayer()},60000)}
+function remPick(i){clearTimeout(remT);const c=remCh[i];closeLayer();if(i<0||!c)return;if(!$('#player').hidden)savePos();play(c)}
+setInterval(remTick,15000);
 function macDraw(){
   const B=$('#macB');if(!B)return;
   document.querySelectorAll('[data-macf]').forEach(b=>b.classList.toggle('on',b.dataset.macf===losFilter));
@@ -4134,11 +4190,11 @@ function macDraw(){
   l.sort((a,b)=>a.when-b.when);
   const fm=d=>d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),dd=d=>{const t=new Date();return d.toDateString()===t.toDateString()?'':d.toLocaleDateString('tr-TR',{day:'numeric',month:'short'})+' '};
   $('#macS').textContent=`${l.length} maç · kaynak: sağlayıcınızın yayın akışı${window.__epgErr?' (alınamadı)':''} + LiveSoccerTV${lstvErr?' (okunamadı: '+lstvErr+')':''} · ${fm(new Date(losAt))}`;
-  window.__macCh=[];
-  B.innerHTML=l.length?l.map(x=>{
+  window.__macCh=[];window.__macX=l;
+  B.innerHTML=l.length?l.map((x,xi)=>{
     const on=x.live||x.isLive||(x.when.getTime()<=now&&(x.end?x.end.getTime()>now:x.when.getTime()>now-120*60e3));
     const chips=x.mine.slice(0,5).map(m=>{window.__macCh.push(m.c);return `<button class="btn f mch" data-mch="${window.__macCh.length-1}" title="${esc(m.from)}">${m.tr?'🇹🇷 ':''}${esc(m.c.name)}</button>`}).join('');
-    return `<div class="mrow${on?' live':''}"><div class="mt">${dd(x.when)}${fm(x.when)}${on?'<span class="lv">CANLI'+(x.live?' '+esc(x.live):'')+'</span>':''}</div><div class="mi"><b>${esc(x.teams)}</b><small>${esc(x.comp)}${x.mine.length>5?' · +'+(x.mine.length-5)+' kanal daha':''}${!x.mine.length?' · listenizde yayıncı kanal bulunamadı ('+x.ch.length+' yayıncı)':''}</small><div class="hrow">${chips}</div></div></div>`}).join('')
+    return `<div class="mrow${on?' live':''}"><div class="mt">${dd(x.when)}${fm(x.when)}${on?'<span class="lv">CANLI'+(x.live?' '+esc(x.live):'')+'</span>':''}</div><div class="mi"><b>${esc(x.teams)}</b><small>${esc(x.comp)}${x.mine.length>5?' · +'+(x.mine.length-5)+' kanal daha':''}${!x.mine.length?' · listenizde yayıncı kanal bulunamadı ('+x.ch.length+' yayıncı)':''}</small><div class="hrow">${chips}${!on&&x.when.getTime()>now+60e3?`<button class="btn f mch rem${remOf(x)?' on':''}" data-rem="${xi}">${remOf(x)?'✓ Hatırlatılacak':'⏰ Hatırlat'}</button>`:''}</div></div></div>`}).join('')
    :`<p class="note">${losFilter==='imp'?'Önemli liglerde listenizdeki kanallarda maç bulunamadı. “Kanalı olanlar” ya da “Hepsi”ni deneyin.':'Gösterilecek maç yok.'}</p>`;
 }
 async function openMatches(force){
@@ -4355,10 +4411,10 @@ const acts={
     store.set('pin',n);$('#pOld').value=$('#pNew').value='';status('PIN değiştirildi.')},
   clear:()=>{const b=document.querySelector('[data-act="clear"]');
     if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Emin misiniz? Tekrar basın';return}
-    ['m3u','src','favs','recent','words','pin','posters','tvmaze','sort','autoupd','updAt','savAt','trcache','subauto','livetr','hlsbad','pos','zoom','ratings','season','tmdb','tmdbc','omdb','imdb','imdbt','imdbb','profiles','prof','imdbv','mascot','special','ntopic','xinfo','trch','startfull','grp','osuser','ospass','ostok','intro','tidb','autoskip'].forEach(k=>{try{localStorage.removeItem('evtv:'+k)}catch(e){}});idb.del('m3u');idb.del('ratings');ratings={f:{},s:{}};ratAt=0;
+    ['m3u','src','favs','recent','words','pin','posters','tvmaze','sort','autoupd','updAt','savAt','trcache','subauto','livetr','hlsbad','pos','zoom','ratings','season','tmdb','tmdbc','omdb','imdb','imdbt','imdbb','profiles','prof','imdbv','mascot','special','ntopic','xinfo','trch','startfull','grp','macrem','osuser','ospass','ostok','intro','tidb','autoskip'].forEach(k=>{try{localStorage.removeItem('evtv:'+k)}catch(e){}});idb.del('m3u');idb.del('ratings');ratings={f:{},s:{}};ratAt=0;
     channels=[];index();raw='';favs=new Set();recent=[];unlocked=false;heroC=null;b.dataset.sure='';b.textContent='Listeyi ve ayarları sil';closeLayer();render()},
   backS:()=>{const s=openS;openS=null;heroC=s;render();$(`[data-k="s${s&&s.id}"]`)?.focus()},
-  grpEdit:()=>grpEdit(),matches:()=>openMatches(false),macRe:()=>openMatches(true),macDiag:()=>macDiag(),
+  similar:()=>similar(heroC),grpEdit:()=>grpEdit(),matches:()=>openMatches(false),macRe:()=>openMatches(true),macDiag:()=>macDiag(),
   macTz:()=>{const v=((+store.get('losoff',0)||0)+1+4)%9-4;store.set('losoff',v);if(losData)for(const x of losData)x.when=losWhen(x);macDraw();toast('Saat düzeltmesi: '+(v>0?'+':'')+v+' saat')},
   playHero:()=>play(heroC),trailer:()=>trailer(heroC),pick:()=>openPick(),again:()=>lastPick&&pick(lastPick.kind,lastPick.genre),phone:()=>openPhone(),favHero:()=>{toggleFav(heroC);hero(heroC)}
 };
@@ -4380,6 +4436,7 @@ document.addEventListener('click',e=>{
   const rs=e.target.closest('[data-res]');if(rs){const c=pendingRes,p=c&&posMap[c.url];pendingRes=null;closeLayer();doPlay(c,rs.dataset.res==='1'&&p?p.t:0);return}
   {const pm=e.target.closest('[data-pm]');if(pm){pmPick(pm.dataset.pm);return}if(!e.target.closest('#pmenu')&&!e.target.closest('#ptools [data-pt="sub"],#ptools [data-pt="aud"],#ptools [data-pt="spd"]'))pmClose()}
   {const pcb=e.target.closest('[data-pc],[data-pt]');if(pcb&&pcb.closest('#player')){pcAct(pcb.dataset.pc||pcb.dataset.pt);return}}
+  {const rb=e.target.closest('[data-rem]');if(rb){remToggle(+rb.dataset.rem);return}const rx=e.target.closest('[data-remx]');if(rx){remPick(+rx.dataset.remx);return}}
   {const mc=e.target.closest('[data-mch]');if(mc){const c=(window.__macCh||[])[+mc.dataset.mch];if(c){closeLayer();play(c)}return}
    const mf=e.target.closest('[data-macf]');if(mf){losFilter=mf.dataset.macf;store.set('losf',losFilter);macDraw();mf.focus();return}}
   if(e.target.closest('#pnext')){nxGo();return}
@@ -4485,7 +4542,8 @@ document.addEventListener('keydown',e=>{
     else if(k>=48&&k<=57&&!v)digit(String(k-48));
     else if(k===70||k===405){toggleFav(plist[pi]);osd()}
     else if(k===13||k===83){osd();openTracks();e.preventDefault()}
-    else if(k===37||k===39||k===457){osd();e.preventDefault()}
+    else if(k===37){goLast();e.preventDefault()}
+    else if(k===39||k===457){osd();e.preventDefault()}
     return;
   }
   if(!typing&&!$('.layer.open')){
@@ -4528,7 +4586,8 @@ function profList(){
   const el=$('#profList');if(!el)return;
   el.innerHTML=profiles().map(p=>`<div class="prow"><span class="pav sm" style="background:${PCOL[p.id%PCOL.length]}">${esc((p.name[0]||'?').toLocaleUpperCase('tr'))}</span><b>${esc(p.name)}</b>${p.kids?' <small>(çocuk)</small>':''}${p.id===curProf?' <small>· açık</small>':''}${p.id?`<button class="btn f" data-pdel="${p.id}" style="margin-left:auto">Sil</button>`:''}</div>`).join('');
 }
-const VERSION='2.10.2',CHANGES=[
+const VERSION='2.11',CHANGES=[
+  ['2.11','30 Aralık 2026',['Son kanala dön: canlı yayında kumandada sol ok (◀), farede “Son kanal” düğmesi','Maç hatırlatması: Maçlar’da “⏰ Hatırlat”; maçtan 5 dakika önce ekranda uyarı ve kanala geçme düğmesi (uygulama açıkken)','Film ve dizilerde “Benzerleri” düğmesi: listenizde bulunan benzer içerikler']],
   ['2.10.2','30 Aralık 2026',['“Son eklenenler” artık sağlayıcının verdiği gerçek eklenme tarihine göre sıralanır (filmler ve diziler); tarih yoksa eskisi gibi yayın numarasına göre']],
   ['2.10.1','30 Aralık 2026',['Güncellenen liste kaydedilemediyse sonraki açılışta eski listenin saatlerce güncel sanılması düzeltildi']],
   ['2.10','30 Aralık 2026',['Kanal, film ve dizi gruplarını gizleme: “Grupları düzenle” ya da grubun üzerinde OK’a uzun basma (farede sağ tık)','Grupları yukarı/aşağı taşıma ve en üste sabitleme; “Yalnızca TR grupları” kısayolu. Düzen her cihazda ve profilde ayrı saklanır']],
