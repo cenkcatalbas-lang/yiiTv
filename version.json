@@ -1,8 +1,8 @@
 {
- "version": "2.9.1",
+ "version": "2.10",
  "minShell": "2.6",
  "notes": [
-  "Android TV (TCL) ve büyük yazı boyutu: üst menü iki satıra taşınca kategorilerin ve başlıkların üstüne binmiyor",
-  "Kumandayla yukarı çıkarken kartlar ve bölüm başlığı menünün arkasında kalmıyor"
+  "Kanal, film ve dizi gruplarını gizleme: “Grupları düzenle” ya da grubun üzerinde OK’a uzun basma (farede sağ tık)",
+  "Grupları yukarı/aşağı taşıma ve en üste sabitleme; “Yalnızca TR grupları” kısayolu. Düzen her cihazda ve profilde ayrı saklanır"
  ]
 }

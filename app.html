@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<script id="hotld">(function(){try{var BUILT='2.9.1',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
+<script id="hotld">(function(){try{var BUILT='2.10',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
 function nw(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y}return false}
 if(!nw(v,BUILT))return;if(localStorage.getItem('evtv:hotboot')==='1'){localStorage.removeItem(K);localStorage.removeItem('evtv:hotboot');return}
 document.write('<plaintext style="display:none">');var r=indexedDB.open('evtv-hot',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};
@@ -200,6 +200,7 @@ html.tvperf .bulb{animation:none!important}html.tvperf #fx{image-rendering:auto;
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--sbg,none);will-change:transform}
 #macB{max-height:68vh;overflow:auto;margin-top:8px}.mrow{display:flex;gap:18px;padding:12px 6px;border-bottom:1px solid var(--line)}.mrow.live{background:#e5091412}.mt{flex:0 0 120px;font-size:1.3em;font-weight:800;font-variant-numeric:tabular-nums}.mt .lv{display:block;font-size:.55em;color:#fff;background:var(--acc);border-radius:6px;padding:2px 6px;margin-top:4px;width:max-content}.mi{flex:1;min-width:0}.mi b{font-size:1.15em}.mi small{display:block;color:var(--dim);margin:2px 0 6px}.mch{min-height:38px;padding:6px 12px;font-size:.95em}
 html{scroll-padding-top:var(--spt,0px)}.lay.has .side{top:var(--hh,76px)}html.hwrap header{position:relative}html.hwrap .lay.has .side{top:8px;max-height:calc((100vh - 16px) / var(--z,1))}
+.gcol{display:flex;flex-direction:column;gap:8px;margin-top:14px}#grpP{border:1px solid var(--line);border-radius:10px;padding:6px}#grpP div{padding:6px 10px;border-radius:7px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#grpP small{display:inline-block;min-width:30px}#grpP .on{background:#ffffff1f;color:var(--ink);font-weight:700}.gp{font-style:normal;color:var(--acc);margin-right:4px}.gedit{font-size:14px}#grpB{display:flex;flex-direction:column}#grpB .cat{color:var(--ink)}#grpB .cat b{width:22px;color:var(--acc)}#grpB .off{color:var(--dim);opacity:.6}#grpB .off span{text-decoration:line-through}.cat{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 #pctr,#ptools{display:none}
 #pmenu{position:absolute;z-index:6;min-width:240px;max-width:360px;max-height:55vh;overflow:auto;background:#141418f2;border:1px solid #fff2;border-radius:14px;padding:8px;box-shadow:0 12px 40px #000c}#pmenu[hidden]{display:none}#pmenu h5{margin:6px 10px 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#fff9}#pmenu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:#fff;font:inherit;font-size:16px;padding:10px 12px;border-radius:9px;cursor:pointer}#pmenu button:hover{background:#fff1}#pmenu button.on{font-weight:700}#pmenu i{width:18px;font-style:normal;color:var(--acc);text-align:center}#pmenu p{margin:4px 12px 8px;color:#fff9;font-size:14px}#ptools .pt.on{background:#fff;color:#111}
 html.mouse #pctr{display:flex;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);gap:clamp(24px,4.5vw,90px);align-items:center;z-index:4;transition:opacity .35s}
@@ -321,6 +322,8 @@ textarea.fld{min-height:110px;font-family:ui-monospace,Consolas,monospace;font-s
 <div class="layer" id="mpvL"><div class="box" style="width:min(780px,100%)"><h3 id="mpvT"></h3><div id="mpvB"></div></div></div>
 <div class="layer" id="nxL"><div class="box"><p class="nxk">Sonraki bölüm</p><h3 id="nxE"></h3><p class="note" id="nxT"></p><div class="hrow"><button class="btn pri f" data-nx="go">Sonraki bölümü izle</button><button class="btn f" data-nx="no">Hayır, kalsın</button></div></div></div>
 <div class="layer" id="macL"><div class="box" style="width:min(1300px,96vw)"><h3>⚽ Bugünkü maçlar</h3><div class="hrow"><button class="btn f" data-macf="imp">Önemli ligler</button><button class="btn f" data-macf="mine">Kanalı olanlar</button><button class="btn f" data-macf="all">Hepsi</button><button class="btn f" data-act="macRe">Yenile</button><button class="btn f" data-act="macTz">Saat düzelt</button><button class="btn f" data-act="macDiag">?</button><button class="btn pri f" data-act="close">Kapat</button></div><p class="note" id="macS"></p><div id="macB"></div></div></div>
+<div class="layer" id="grpL"><div class="box" style="width:min(560px,94vw)"><h3 id="grpH"></h3><div id="grpP"></div><div class="gcol"><button class="btn f" data-gact="up">▲ Yukarı taşı</button><button class="btn f" data-gact="down">▼ Aşağı taşı</button><button class="btn f" data-gact="pin">En üste sabitle</button><button class="btn f" data-gact="hide">Gizle</button><button class="btn pri f" data-act="close">Tamam</button></div></div></div>
+<div class="layer" id="grpM"><div class="box" style="width:min(900px,96vw)"><h3>Grupları düzenle</h3><div class="hrow"><button class="btn f" data-gbulk="tr">Yalnızca TR grupları</button><button class="btn f" data-gbulk="all">Hepsini göster</button><button class="btn f" data-gbulk="order">Sıralamayı sıfırla</button><button class="btn pri f" data-act="close">Tamam</button></div><p class="note" id="grpS"></p><div id="grpB"></div><p class="note">Taşımak ya da en üste sabitlemek için sol listede grubun üzerinde OK’a uzun basın (farede sağ tık).</p></div></div>
 <div class="layer" id="resL"><div class="box" style="width:min(560px,100%);text-align:center"><h3 id="resT"></h3><p class="note" id="resN"></p><div class="hrow" style="justify-content:center;margin-top:18px" id="resB"></div></div></div>
 <div class="layer" id="profL"><div class="box" style="width:min(980px,100%);text-align:center"><h3 style="font-size:34px;margin-bottom:22px">Kim izliyor?</h3><div id="profG"></div><p class="note" style="margin-top:18px">Profil eklemek ya da silmek için: Ayarlar → Profiller</p></div></div>
 <div class="layer" id="trL"><div class="box trbox"><p id="trT" class="note" style="margin:0 0 10px"></p><div id="trF"></div><div class="hrow" style="margin-top:14px"><button class="btn pri f" data-act="close" id="trC">Kapat</button><button class="btn f" id="trY" data-url="">YouTube’da aç</button></div></div></div>
@@ -2998,7 +3001,7 @@ function render(){
   const ae=document.activeElement,keepCard=ae&&ae.closest&&ae.closest('#rows .card')?ae.dataset.k:null,keepSe=ae&&ae.dataset?ae.dataset.se:null,keepTab=ae&&ae.dataset?ae.dataset.view:null,keepCat=!!(ae&&ae.dataset&&ae.dataset.cat!=null);
   $('#lockBtn').classList.toggle('on',unlocked);$('#lockBtn span').textContent=unlocked?'Kilitle':'Gizli';
   tabs();if(keepTab)$(`#tabs [data-view="${keepTab}"]`)?.focus();
-  const box=$('#rows'),side=$('#side'),lay=$('#lay');rowsData=[];rowsShown=0;gridL=null;catList=[];
+  const box=$('#rows'),side=$('#side'),lay=$('#lay');rowsData=[];rowsShown=0;gridL=null;catList=[];grpAll=[];
   if(!channels.length){
     lay.classList.remove('has');side.innerHTML='';
     box.innerHTML=`<div class="empty"><h1>Kendi televizyonunuz, kendi kanallarınız</h1><p>Bir M3U kanal listesi ekleyin; kanallar kategorilere ayrılır. Önce denemek isterseniz demo listesini açın.</p><div class="hrow"><button class="btn acc f" data-act="xstart">Kullanıcı adı ve şifre ile giriş</button><button class="btn f" data-act="settings">M3U linki ekle</button><button class="btn f" data-act="demo">Demo listesini dene</button></div></div>`;
@@ -3025,8 +3028,8 @@ function render(){
     gridL={t:openS.name,l:openS.eps.filter(e=>e.se===curSe),ep:true,series:openS};
   }else{
     const isD=view==='dizi',inView=c=>ok(c)&&c.kind===view,g=new Map();
-    const src=isD?series.filter(ok):channels.filter(inView),toS=l=>isD?[...new Set(l.map(e=>e.ser).filter(Boolean))]:l;
-    for(const c of src){const k=(c.adult?'\u0001':'')+c.group;let a=g.get(k);if(!a)g.set(k,a=[]);a.push(c)}
+    const gs=grpSt(),gh=new Set(gs.h),all=isD?series.filter(ok):channels.filter(inView),gkey=c=>(c.adult?'\u0001':'')+c.group,src=gh.size?all.filter(c=>!gh.has(gkey(c))):all,toS=l=>isD?[...new Set(l.map(e=>e.ser).filter(Boolean))]:l;
+    for(const c of all){const k=gkey(c);let a=g.get(k);if(!a)g.set(k,a=[]);a.push(c)}
     const favL=isD?[...new Set([...[...favs].map(k=>serByKey.get(k)).filter(ok),...toS([...favs].map(u=>byUrl.get(u)).filter(inView))])]:[...favs].map(u=>byUrl.get(u)).filter(inView);
     catList=[{t:'Tümü',k:'*'},{t:isD?'İzlemeye devam et':'Son izlenenler',k:'@r',l:toS(recent.map(u=>byUrl.get(u)).filter(inView))},{t:'Favoriler',k:'@f',l:favL}];
     if(view!=='tv'&&src.some(c=>c.sid))catList.splice(1,0,{t:'Son eklenenler',k:'@n',l:src.slice().sort((x,y)=>y.sid-x.sid).slice(0,200)});
@@ -3035,14 +3038,18 @@ function render(){
     if(isD){const nl=src.filter(s=>s.newEps&&s.newEps.length);if(nl.length)catList.splice(1,0,{t:'Yeni bölüm gelenler',k:'@new',l:nl})}
     /* filmler ve dizilerde TR ile başlayan kategoriler (TR, |TR|, ★ TR, Türk…, Yerli…) özel listelerden hemen sonra */
     const ge=view==='tv'?[...g]:[...g].sort((a,b)=>grTR(a[0])-grTR(b[0]));
-    for(const [k,l] of ge)catList.push({t:k.replace('\u0001',''),k,l:sorted(l),lock:k[0]==='\u0001'});
+    /* kullanıcının düzeni: sabitlenenler “Tümü”nün hemen altında, gizlenenler hiç yok */
+    grpAll=ge.map(([k,l])=>({k,n:l.length}));const gm=new Map(ge),pin=gs.p.filter(k=>gm.has(k)&&!gh.has(k)),pinS=new Set(pin);
+    const mk=k=>({t:grpT(k),k,l:sorted(gm.get(k)),lock:k[0]==='\u0001',grp:1,pin:pinS.has(k)});
+    for(const k of grpOrder(ge.map(x=>x[0]),gs.o))if(!gh.has(k)&&!pinS.has(k))catList.push(mk(k));
+    if(pin.length)catList.splice(1,0,...pin.map(mk));
     catList=catList.filter(c=>c.k==='*'||c.l.length);
     let sel=catList.find(c=>c.k===catKey);if(!sel){catKey='*';sel=catList[0]}
     if(sel.k==='*')rowsData=catList.slice(1).map(c=>({t:c.t,l:c.l,lock:c.lock,rank:c.rank}));else gridL=sel;
   }
   if(!msg&&!gridL&&!rowsData.length)msg=kidsMode()?'Bu çocuk profilinde gösterilecek içerik yok. Listenizde adı “Çocuk”, “Çizgi film”, “Kids”, “Aile” gibi olan kategoriler bulunmalı.':'Bu sekmede gösterilecek içerik yok.';
-  const showSide=catList.length>1;lay.classList.toggle('has',showSide);
-  side.innerHTML=showSide?'<h3>Kategoriler</h3>'+catList.map((c,i)=>`<button class="cat f${c.k===catKey?' on':''}" data-cat="${i}">${c.lock?LOCK:''}<span>${esc(c.t)}</span><small>${c.l?c.l.length:''}</small></button>`).join(''):'';
+  const showSide=catList.length>1||grpAll.length>0;lay.classList.toggle('has',showSide);
+  side.innerHTML=showSide?`<h3>Kategoriler</h3>${grpAll.length?'<button class="cat gedit f" data-act="grpEdit"><span>Grupları düzenle</span></button>':''}`+catList.map((c,i)=>`<button class="cat f${c.k===catKey?' on':''}" data-cat="${i}">${c.lock?LOCK:''}${c.pin?'<i class="gp">★</i>':''}<span>${esc(c.t)}</span><small>${c.l?c.l.length:''}</small></button>`).join(''):'';
   const sb=view!=='tv'&&view!=='favs'&&!query&&!(gridL&&gridL.ep)?`<div class="sortbar"><span>Sırala:</span>${[['new','Son eklenenler'],['rt','Puan'],['az','A–Z'],['list','Liste sırası']].map(([k,l])=>`<button class="btn f${sortMode===k?' on':''}" data-sort="${k}">${l}</button>`).join('')}</div>`:'';
   if(gridL&&gridL.ep){const S=gridL.series;box.innerHTML=`<div class="shead"><button class="btn f" data-act="backS">${query?'← Arama sonuçları':'← Diziler'}</button><h2 class="gt" style="margin:0">${S.adult?LOCK:''}${esc(S.name)} <small>${S.eps.length} bölüm</small></h2></div>${S.seasons.length>1||S.seasons[0]!==1?`<div class="sortbar"><span>Sezon:</span>${S.seasons.map(n=>`<button class="btn f${n===curSe?' on':''}" data-se="${n}">${n}. Sezon <small style="opacity:.7;font-weight:400">${S.eps.filter(e=>e.se===n).length}</small></button>`).join('')}</div>`:''}<div class="grid" id="grid" data-n="0"></div>`;moreGrid()}
   else if(gridL){box.innerHTML=`<h2 class="gt">${gridL.lock?LOCK:''}${esc(gridL.t)} <small>${gridL.l.length}</small></h2>${sb}<div class="grid${gridL.l[0]&&gridL.l[0].kind!=='tv'?' p':''}" id="grid" data-n="0"></div>`;moreGrid()}
@@ -3055,6 +3062,61 @@ function render(){
   else if(keepCard)(box.querySelector(`.card[data-k="${keepCard}"]`)||first)?.focus();
   else if(!document.activeElement||document.activeElement===document.body)first?.focus();
 }
+/* ---------- kanal/film/dizi gruplarını düzenleme (gizle, taşı, sabitle) — profil ve sekme başına saklanır ---------- */
+let grpAll=[],grpK=null,grpDirty=false;
+const grpT=k=>k.replace('\u0001','');
+function grpSt(){const a=store.get('grp',null),x=a&&a[curProf+':'+view]||{};return{h:x.h||[],o:x.o||[],p:x.p||[]}}
+function grpSave(x){const a=store.get('grp',null)||{};a[curProf+':'+view]=x;store.set('grp',a);grpDirty=true}
+/* kayıtlı sıra + listeye sonradan gelen gruplar (varsayılan sıradaki komşusunun yanına) */
+function grpOrder(def,o){if(!o.length)return def;const D=new Set(def),res=o.filter(k=>D.has(k)),R=new Set(res);
+  def.forEach((k,i)=>{if(R.has(k))return;const j=i?res.indexOf(def[i-1]):-1;res.splice(j+1,0,k);R.add(k)});return res}
+/* ekranda görünen grup sırası: önce sabitler, sonra diğerleri */
+function grpVis(){const st=grpSt(),def=grpAll.map(x=>x.k),D=new Set(def),H=new Set(st.h),pin=st.p.filter(k=>D.has(k)&&!H.has(k)),P=new Set(pin),full=grpOrder(def,st.o);
+  return{st,full,H,pin,rest:full.filter(k=>!H.has(k)&&!P.has(k))}}
+function grpOpen(k){if(!k||!grpAll.some(x=>x.k===k)){toast('Bu liste otomatik oluşuyor; yalnızca gruplar taşınır ve gizlenir');return}
+  grpK=k;grpDirty=false;grpDraw();openLayer('#grpL');}
+function grpDraw(){const v=grpVis(),isP=v.pin.includes(grpK),l=isP?v.pin:v.rest,i=l.indexOf(grpK),all=[...v.pin,...v.rest],j=all.indexOf(grpK);
+  $('#grpH').textContent=grpT(grpK);
+  const a=Math.max(0,Math.min(j-2,all.length-5));
+  $('#grpP').innerHTML=all.slice(a,a+5).map((k,n)=>`<div class="${k===grpK?'on':''}"><small>${a+n+1}</small>${v.pin.includes(k)?'<i class="gp">★</i>':''}${esc(grpT(k))}</div>`).join('');
+  $('#grpL [data-gact="pin"]').textContent=isP?'Sabitlemeyi kaldır':'En üste sabitle';
+  $('#grpL [data-gact="up"]').style.opacity=i>0?1:.4;$('#grpL [data-gact="down"]').style.opacity=i<l.length-1?1:.4}
+function grpAct(a){const v=grpVis(),st=v.st,k=grpK;
+  if(a==='hide'){st.h=[...st.h.filter(x=>x!==k),k];st.p=st.p.filter(x=>x!==k);if(catKey===k)catKey='*';grpSave(st);closeLayer();toast(`“${grpT(k)}” gizlendi. Geri açmak için: Grupları düzenle`);return}
+  if(a==='pin'){st.p=st.p.includes(k)?st.p.filter(x=>x!==k):[k,...st.p];grpSave(st);grpDraw();return}
+  const isP=v.pin.includes(k),l=isP?v.pin:v.rest,i=l.indexOf(k),n=l[i+(a==='up'?-1:1)];if(!n)return;
+  const src=(isP?st.p:v.full).filter(x=>x!==k),q=src.indexOf(n);src.splice(a==='up'?q:q+1,0,k);
+  if(isP)st.p=src;else st.o=src;grpSave(st);grpDraw()}
+function grpEdit(){grpDirty=false;grpK=null;grpList();openLayer('#grpM')}
+function grpList(){const v=grpVis(),n=new Map(grpAll.map(x=>[x.k,x.n])),l=[...v.pin,...v.full.filter(k=>!v.pin.includes(k))];window.__grpL=l;
+  $('#grpS').textContent=`${l.length-l.filter(k=>v.H.has(k)).length} grup görünüyor, ${l.filter(k=>v.H.has(k)).length} gizli. Gizlemek ya da geri açmak için grubun üzerinde OK’a basın.`;
+  $('#grpB').innerHTML=l.map((k,i)=>`<button class="cat f${v.H.has(k)?' off':''}" data-gt="${i}"><b>${v.H.has(k)?'':'✓'}</b><span>${esc(grpT(k))}</span><small>${n.get(k)}</small></button>`).join('')}
+function grpBulk(a){const st=grpSt(),here=new Set(grpAll.map(x=>x.k));
+  if(a==='all')st.h=st.h.filter(k=>!here.has(k));
+  else if(a==='tr'){const no=[...here].filter(k=>!TRG.test(grpT(k)));if(no.length===here.size){toast('Adı TR ile başlayan grup bulunamadı');return}st.h=[...new Set([...st.h.filter(k=>!here.has(k)),...no])]}
+  else{st.o=[];st.p=[];toast('Sıralama ilk haline döndü')}
+  if(st.h.includes(catKey))catKey='*';grpSave(st);grpList()}
+function grpToggle(i,b){const k=(window.__grpL||[])[i],st=grpSt();if(!k)return;const off=!st.h.includes(k);
+  st.h=off?[...st.h,k]:st.h.filter(x=>x!==k);if(off){st.p=st.p.filter(x=>x!==k);if(catKey===k)catKey='*'}grpSave(st);
+  b.classList.toggle('off',off);b.querySelector('b').textContent=off?'':'✓';
+  const h=window.__grpL.filter(x=>st.h.includes(x)).length;$('#grpS').textContent=`${window.__grpL.length-h} grup görünüyor, ${h} gizli.`}
+function grpClosed(id){const k=grpK;if(grpDirty){grpDirty=false;heroC=null;render()}
+  const i=catList.findIndex(c=>c.k===k),b=id==='grpM'?$('#side .gedit'):$(`#side [data-cat="${i<0?0:i}"]`);if(b){b.focus({preventScroll:true});b.scrollIntoView({block:'nearest'})}}
+/* OK'a uzun basma (kumanda), sağ tık (fare), uzun dokunma (telefon) */
+let okT=0,okEat=0;
+const catOf=el=>{const b=el&&el.closest&&el.closest('#side [data-cat]');return b?{b,c:catList[+b.dataset.cat]}:null};
+addEventListener('keydown',e=>{if(e.keyCode!==13)return;
+  if(okEat){if(Date.now()-okEat<900){okEat=Date.now();e.preventDefault();e.stopImmediatePropagation();return}okEat=0}
+  if($('.layer.open'))return;const x=catOf(document.activeElement);if(!x)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(!okT)okT=setTimeout(()=>{okT=0;okEat=Date.now();const y=catOf(document.activeElement);if(y&&y.c)grpOpen(y.c.k)},650)},true);
+addEventListener('keyup',e=>{if(e.keyCode!==13)return;if(okEat){okEat=0;e.preventDefault();e.stopImmediatePropagation();return}
+  if(okT){clearTimeout(okT);okT=0;e.preventDefault();const x=catOf(document.activeElement);if(x)x.b.click()}},true);
+addEventListener('contextmenu',e=>{const x=catOf(e.target);if(x&&x.c){e.preventDefault();if(!$('.layer.open'))grpOpen(x.c.k)}});
+{let t=0,eat=0;const off=()=>{clearTimeout(t);t=0};
+  addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;const x=catOf(e.target);if(!x||!x.c)return;off();t=setTimeout(()=>{eat=Date.now();if(!$('.layer.open'))grpOpen(x.c.k)},600)});
+  ['pointerup','pointercancel','pointermove'].forEach(n=>addEventListener(n,e=>{if(n!=='pointermove'||Math.abs(e.movementX)+Math.abs(e.movementY)>4)off();if(n==='pointerup'&&eat)eat=Date.now()}));
+  addEventListener('click',e=>{if(eat&&Date.now()-eat<400){e.preventDefault();e.stopImmediatePropagation()}eat=0},true)}
 function moreRows(){
   const end=Math.min(rowsData.length,rowsShown+ROWS);let h='';
   for(let i=rowsShown;i<end;i++){const r=rowsData[i],n=Math.min(PAGE,r.l.length);
@@ -4200,7 +4262,7 @@ function pinKey(d){
   }
 }
 function openLayer(sel){lastFocus=document.activeElement;const l=$(sel);l.classList.add('open');setTimeout(()=>l.querySelector('.f')?.focus(),30)}
-function closeLayer(){const l=$('.layer.open');if(!l)return false;l.classList.remove('open');if(l.id==='trL')$('#trF').innerHTML='';(lastFocus&&document.contains(lastFocus)?lastFocus:$('#rows .f'))?.focus();return true}
+function closeLayer(){const l=$('.layer.open');if(!l)return false;l.classList.remove('open');if(l.id==='trL')$('#trF').innerHTML='';if(l.id==='grpL'||l.id==='grpM'){grpClosed(l.id);return true}(lastFocus&&document.contains(lastFocus)?lastFocus:$('#rows .f'))?.focus();return true}
 
 async function fromUrl(){
   const u=$('#url').value.trim();if(!u){status('Önce bir link yazın.');return}
@@ -4282,10 +4344,10 @@ const acts={
     store.set('pin',n);$('#pOld').value=$('#pNew').value='';status('PIN değiştirildi.')},
   clear:()=>{const b=document.querySelector('[data-act="clear"]');
     if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Emin misiniz? Tekrar basın';return}
-    ['m3u','src','favs','recent','words','pin','posters','tvmaze','sort','autoupd','updAt','trcache','subauto','livetr','hlsbad','pos','zoom','ratings','season','tmdb','tmdbc','omdb','imdb','imdbt','imdbb','profiles','prof','imdbv','mascot','special','ntopic','xinfo','trch','startfull','osuser','ospass','ostok','intro','tidb','autoskip'].forEach(k=>{try{localStorage.removeItem('evtv:'+k)}catch(e){}});idb.del('m3u');idb.del('ratings');ratings={f:{},s:{}};ratAt=0;
+    ['m3u','src','favs','recent','words','pin','posters','tvmaze','sort','autoupd','updAt','trcache','subauto','livetr','hlsbad','pos','zoom','ratings','season','tmdb','tmdbc','omdb','imdb','imdbt','imdbb','profiles','prof','imdbv','mascot','special','ntopic','xinfo','trch','startfull','grp','osuser','ospass','ostok','intro','tidb','autoskip'].forEach(k=>{try{localStorage.removeItem('evtv:'+k)}catch(e){}});idb.del('m3u');idb.del('ratings');ratings={f:{},s:{}};ratAt=0;
     channels=[];index();raw='';favs=new Set();recent=[];unlocked=false;heroC=null;b.dataset.sure='';b.textContent='Listeyi ve ayarları sil';closeLayer();render()},
   backS:()=>{const s=openS;openS=null;heroC=s;render();$(`[data-k="s${s&&s.id}"]`)?.focus()},
-  matches:()=>openMatches(false),macRe:()=>openMatches(true),macDiag:()=>macDiag(),
+  grpEdit:()=>grpEdit(),matches:()=>openMatches(false),macRe:()=>openMatches(true),macDiag:()=>macDiag(),
   macTz:()=>{const v=((+store.get('losoff',0)||0)+1+4)%9-4;store.set('losoff',v);if(losData)for(const x of losData)x.when=losWhen(x);macDraw();toast('Saat düzeltmesi: '+(v>0?'+':'')+v+' saat')},
   playHero:()=>play(heroC),trailer:()=>trailer(heroC),pick:()=>openPick(),again:()=>lastPick&&pick(lastPick.kind,lastPick.genre),phone:()=>openPhone(),favHero:()=>{toggleFav(heroC);hero(heroC)}
 };
@@ -4323,6 +4385,9 @@ document.addEventListener('click',e=>{
   const sb=e.target.closest('[data-sub]');if(sb){if(+sb.dataset.sub>=0)stopExt();setSub(+sb.dataset.sub);openTracks();$(`[data-sub="${sb.dataset.sub}"]`)?.focus();return}
   const ad=e.target.closest('[data-aud]');if(ad){setAud(+ad.dataset.aud);setTimeout(()=>{openTracks();$(`[data-aud="${ad.dataset.aud}"]`)?.focus()},400);return}
   const p=e.target.closest('[data-pin]');if(p){pinKey(p.dataset.pin);return}
+  const ga=e.target.closest('[data-gact]');if(ga){grpAct(ga.dataset.gact);return}
+  const gb=e.target.closest('[data-gbulk]');if(gb){grpBulk(gb.dataset.gbulk);return}
+  const gt=e.target.closest('[data-gt]');if(gt){grpToggle(+gt.dataset.gt,gt);return}
   const ct=e.target.closest('[data-cat]');if(ct){const c=catList[+ct.dataset.cat];if(c){catKey=c.k;openS=null;actorView=null;heroC=null;ct.focus();render();window.scrollTo({top:0})}return}
   const so=e.target.closest('[data-sort]');if(so){sortMode=so.dataset.sort;store.set('sort',sortMode);heroC=null;render();$(`[data-sort="${sortMode}"]`)?.focus();return}
   const v=e.target.closest('[data-view]');if(v){setView(v.dataset.view);return}
@@ -4350,7 +4415,7 @@ function nav(dir){
   if(cur&&cur.closest&&cur.closest('#grid')&&dir==='D')fill();
   const sb=TVPERF?'auto':'smooth';
   /* hızlı yollar: kategori listesinde aşağı/yukarı ve satır içinde sağa/sola bütün ekranı taramadan komşuya geç (TV'de bekleme olmasın) */
-  if(cur&&cur.classList&&cur.classList.contains('cat')&&(dir==='U'||dir==='D')&&!$('.layer.open')){
+  if(cur&&cur.classList&&cur.classList.contains('cat')&&(dir==='U'||dir==='D')&&(!$('.layer.open')||cur.closest('#grpB'))){
     let n=dir==='D'?cur.nextElementSibling:cur.previousElementSibling;
     while(n&&!(n.classList&&n.classList.contains('cat')))n=dir==='D'?n.nextElementSibling:n.previousElementSibling;
     if(n){n.focus({preventScroll:true});n.scrollIntoView({block:'nearest',behavior:sb});return}
@@ -4388,7 +4453,7 @@ document.addEventListener('keydown',e=>{
     if(actorView){actorView=null;render();$('#rows .card')?.focus();return}
     if(query){query='';$('#q').value='';render();return}
     if(openS&&view==='dizi'){acts.backS();return}
-    if(catKey!=='*'&&view!=='favs'){catKey='*';heroC=null;$('#side .cat')?.focus();render();return}
+    if(catKey!=='*'&&view!=='favs'){catKey='*';heroC=null;$('#side .cat[data-cat]')?.focus();render();return}
     if(view==='favs'){setView('tv');return}
     if(k===10009&&window.tizen){try{tizen.application.getCurrentApplication().exit()}catch(e){}}
     if(k===10009&&window.yiiAndroid){if(Date.now()-(window.__bk||0)<2500){try{yiiAndroid.exit()}catch(e){}}else{window.__bk=Date.now();toast('Çıkmak için Geri’ye tekrar basın')}}
@@ -4452,7 +4517,8 @@ function profList(){
   const el=$('#profList');if(!el)return;
   el.innerHTML=profiles().map(p=>`<div class="prow"><span class="pav sm" style="background:${PCOL[p.id%PCOL.length]}">${esc((p.name[0]||'?').toLocaleUpperCase('tr'))}</span><b>${esc(p.name)}</b>${p.kids?' <small>(çocuk)</small>':''}${p.id===curProf?' <small>· açık</small>':''}${p.id?`<button class="btn f" data-pdel="${p.id}" style="margin-left:auto">Sil</button>`:''}</div>`).join('');
 }
-const VERSION='2.9.1',CHANGES=[
+const VERSION='2.10',CHANGES=[
+  ['2.10','30 Aralık 2026',['Kanal, film ve dizi gruplarını gizleme: “Grupları düzenle” ya da grubun üzerinde OK’a uzun basma (farede sağ tık)','Grupları yukarı/aşağı taşıma ve en üste sabitleme; “Yalnızca TR grupları” kısayolu. Düzen her cihazda ve profilde ayrı saklanır']],
   ['2.9.1','30 Aralık 2026',['Android TV (TCL) ve büyük yazı boyutu: üst menü iki satıra taşınca kategorilerin ve başlıkların üstüne binmiyor','Kumandayla yukarı çıkarken kartlar ve bölüm başlığı menünün arkasında kalmıyor']],
   ['2.9','19 Aralık 2026',['Maçlar: LiveSoccerTV eklendi — bulunduğunuz ülkenin kanalları ve yerel saat; sağlayıcı yayın akışıyla birleştirilir']],
   ['2.8.4','19 Aralık 2026',['Maçlar “?” ekranı: taranan kanal sayısı, ülkelere göre yayın akışı durumu ve yabancı kanallardan örnek başlıklar']],
