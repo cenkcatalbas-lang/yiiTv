@@ -1,7 +1,7 @@
 {
- "version": "2.10.1",
+ "version": "2.10.2",
  "minShell": "2.6",
  "notes": [
-  "Güncellenen liste kaydedilemediyse sonraki açılışta eski listenin saatlerce güncel sanılması düzeltildi"
+  "“Son eklenenler” artık sağlayıcının verdiği gerçek eklenme tarihine göre sıralanır (filmler ve diziler); tarih yoksa eskisi gibi yayın numarasına göre"
  ]
 }

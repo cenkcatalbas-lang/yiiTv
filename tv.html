@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<script id="hotld">(function(){try{var BUILT='2.10.1',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
+<script id="hotld">(function(){try{var BUILT='2.10.2',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
 function nw(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y}return false}
 if(!nw(v,BUILT))return;if(localStorage.getItem('evtv:hotboot')==='1'){localStorage.removeItem(K);localStorage.removeItem('evtv:hotboot');return}
 document.write('<plaintext style="display:none">');var r=indexedDB.open('evtv-hot',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};
@@ -2758,8 +2758,15 @@ let ratings={f:{},s:{}},ratAt=0;
 function applyRatings(){
   const nm=t=>String(t).toLocaleLowerCase('tr').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
   for(const c of channels)if(c.kind==='film')c.rt=ratings.f[c.sid]||0;
-  for(const s of series)s.rt=ratings.s[nm(cleanTitle(s.name))]||0;
+  const fa=ratings.fa||{},sa=ratings.sa||{},films=channels.filter(c=>c.kind==='film');
+  for(const c of films)c.ad=fa[c.sid]||0;
+  for(const s of series){const k=nm(cleanTitle(s.name));s.rt=ratings.s[k]||0;s.ad=sa[k]||0}
+  fillAdded(films);fillAdded(series);
 }
+/* eklenme tarihi bilinmeyenler (ör. listeye az önce gelenler) yayın numarası en yakın olanın tarihini alır; hiç tarih yoksa sıralama eskisi gibi numaraya göre kalır */
+function fillAdded(l){if(!l.some(x=>x.ad)||!l.some(x=>!x.ad))return;let last=0;const a=l.slice().sort((x,y)=>x.sid-y.sid);for(const x of a){if(x.ad)last=x.ad;else x.ad=last||1}}
+const byNew=(x,y)=>(y.ad||0)-(x.ad||0)||y.sid-x.sid;
+const addedOf=v=>{let n=+v;if(!(n>0))n=Date.parse(v)/1000;return n>946684800&&n<Date.now()/1000+86400?Math.round(n):0};
 function xcreds(){
   const src=store.get('src','');let m=src.match(/^(https?:\/\/[^/]+)\/get\.php\?(.*)$/i);
   if(m){const q=new URLSearchParams(m[2]);if(q.get('username'))return{base:m[1],u:q.get('username'),p:q.get('password')||''}}
@@ -2768,15 +2775,16 @@ function xcreds(){
 }
 async function loadRatings(force){
   const cr=xcreds();if(!cr)return;
-  if(!force&&Date.now()-ratAt<20*3600e3&&(Object.keys(ratings.f).length||Object.keys(ratings.s).length))return;
+  if(!force&&Date.now()-ratAt<20*3600e3&&ratings.fa&&(Object.keys(ratings.f).length||Object.keys(ratings.s).length||Object.keys(ratings.fa).length))return;
   const api=a=>`${cr.base}/player_api.php?username=${encodeURIComponent(cr.u)}&password=${encodeURIComponent(cr.p)}&action=${a}`;
   const num=x=>{let r=parseFloat(x&&x.rating);if(!(r>0)&&x&&x.rating_5based)r=parseFloat(x.rating_5based)*2;return r>0&&r<=10?Math.round(r*10)/10:0};
   const nm=t=>String(t).toLocaleLowerCase('tr').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-  const nf={},ns={};
-  try{const a=await (await fetch(api('get_vod_streams'))).json();if(Array.isArray(a))for(const x of a){const r=num(x);if(r)nf[x.stream_id]=r}}catch(e){}
-  try{const a=await (await fetch(api('get_series'))).json();if(Array.isArray(a))for(const x of a){const r=num(x);if(r)ns[nm(cleanTitle(x.name))]=r}}catch(e){}
-  if(!Object.keys(nf).length&&!Object.keys(ns).length)return;
-  ratings={f:nf,s:ns};ratAt=Date.now();idb.set('ratings',{ratings,ratAt});applyRatings();
+  const nf={},ns={},fa={},sa={};let okF=false,okS=false;
+  try{const a=await (await fetch(api('get_vod_streams'))).json();if(Array.isArray(a)&&a.length){okF=true;for(const x of a){const r=num(x),d=addedOf(x.added);if(r)nf[x.stream_id]=r;if(d)fa[x.stream_id]=d}}}catch(e){}
+  try{const a=await (await fetch(api('get_series'))).json();if(Array.isArray(a)&&a.length){okS=true;for(const x of a){const r=num(x),d=addedOf(x.last_modified||x.added),k=nm(cleanTitle(x.name));if(r)ns[k]=r;if(d&&!(sa[k]>d))sa[k]=d}}}catch(e){}
+  if(!okF&&!okS)return;
+  /* biri okunamadıysa eskisi korunur */
+  ratings={f:okF?nf:ratings.f,s:okS?ns:ratings.s,fa:okF?fa:ratings.fa||{},sa:okS?sa:ratings.sa||{}};ratAt=Date.now();idb.set('ratings',{ratings,ratAt});applyRatings();
   if($('#player').hidden&&(view==='film'||view==='dizi')&&!openS)render();
 }
 function index(){
@@ -2999,7 +3007,7 @@ function matchRank(x,q){
 const TRG=/^[\s\W_]*(tr|türk|turk|yerli)(?![a-zçğıöşü])/i;
 const grTR=k=>k[0]==='\u0001'?2:TRG.test(k)?0:1;
 function trRoot(x){const g=x.group||'',n=x.name||'';if(TRP.test(g)&&!FRN.test(g))return 0;if(TRP.test(n))return 0;if(TRP.test(g))return 1;return 2}
-function sorted(l){if(view==='tv'||view==='favs'||query||sortMode==='list')return l;const a=l.slice();if(sortMode==='new')a.sort((x,y)=>y.sid-x.sid);else if(sortMode==='rt')a.sort((x,y)=>scoreOf(y)-scoreOf(x));else a.sort((x,y)=>x.name.localeCompare(y.name,'tr'));return a}
+function sorted(l){if(view==='tv'||view==='favs'||query||sortMode==='list')return l;const a=l.slice();if(sortMode==='new')a.sort(byNew);else if(sortMode==='rt')a.sort((x,y)=>scoreOf(y)-scoreOf(x));else a.sort((x,y)=>x.name.localeCompare(y.name,'tr'));return a}
 function render(){
   const ae=document.activeElement,keepCard=ae&&ae.closest&&ae.closest('#rows .card')?ae.dataset.k:null,keepSe=ae&&ae.dataset?ae.dataset.se:null,keepTab=ae&&ae.dataset?ae.dataset.view:null,keepCat=!!(ae&&ae.dataset&&ae.dataset.cat!=null);
   $('#lockBtn').classList.toggle('on',unlocked);$('#lockBtn span').textContent=unlocked?'Kilitle':'Gizli';
@@ -3035,7 +3043,7 @@ function render(){
     for(const c of all){const k=gkey(c);let a=g.get(k);if(!a)g.set(k,a=[]);a.push(c)}
     const favL=isD?[...new Set([...[...favs].map(k=>serByKey.get(k)).filter(ok),...toS([...favs].map(u=>byUrl.get(u)).filter(inView))])]:[...favs].map(u=>byUrl.get(u)).filter(inView);
     catList=[{t:'Tümü',k:'*'},{t:isD?'İzlemeye devam et':'Son izlenenler',k:'@r',l:toS(recent.map(u=>byUrl.get(u)).filter(inView))},{t:'Favoriler',k:'@f',l:favL}];
-    if(view!=='tv'&&src.some(c=>c.sid))catList.splice(1,0,{t:'Son eklenenler',k:'@n',l:src.slice().sort((x,y)=>y.sid-x.sid).slice(0,200)});
+    if(view!=='tv'&&src.some(c=>c.sid||c.ad))catList.splice(1,0,{t:'Son eklenenler',k:'@n',l:src.slice().sort(byNew).slice(0,200)});
     if(view!=='tv'){const rated=src.filter(c=>imdbOf(c)>0).sort((x,y)=>imdbOf(y)-imdbOf(x)||(y.rt||0)-(x.rt||0)||x.name.localeCompare(y.name,'tr')).slice(0,150);if(rated.length)catList.splice(1,0,{t:'En yüksek IMDb puanlılar',k:'@top',l:rated});
       const t=top250(src);if(t.length>=5)catList.splice(1,0,{t:view==='dizi'?'IMDb Top 250 Dizi · listenizde olanlar':'IMDb Top 250 · listenizde olanlar',k:'@t250',l:t,rank:1})}
     if(isD){const nl=src.filter(s=>s.newEps&&s.newEps.length);if(nl.length)catList.splice(1,0,{t:'Yeni bölüm gelenler',k:'@new',l:nl})}
@@ -4520,7 +4528,8 @@ function profList(){
   const el=$('#profList');if(!el)return;
   el.innerHTML=profiles().map(p=>`<div class="prow"><span class="pav sm" style="background:${PCOL[p.id%PCOL.length]}">${esc((p.name[0]||'?').toLocaleUpperCase('tr'))}</span><b>${esc(p.name)}</b>${p.kids?' <small>(çocuk)</small>':''}${p.id===curProf?' <small>· açık</small>':''}${p.id?`<button class="btn f" data-pdel="${p.id}" style="margin-left:auto">Sil</button>`:''}</div>`).join('');
 }
-const VERSION='2.10.1',CHANGES=[
+const VERSION='2.10.2',CHANGES=[
+  ['2.10.2','30 Aralık 2026',['“Son eklenenler” artık sağlayıcının verdiği gerçek eklenme tarihine göre sıralanır (filmler ve diziler); tarih yoksa eskisi gibi yayın numarasına göre']],
   ['2.10.1','30 Aralık 2026',['Güncellenen liste kaydedilemediyse sonraki açılışta eski listenin saatlerce güncel sanılması düzeltildi']],
   ['2.10','30 Aralık 2026',['Kanal, film ve dizi gruplarını gizleme: “Grupları düzenle” ya da grubun üzerinde OK’a uzun basma (farede sağ tık)','Grupları yukarı/aşağı taşıma ve en üste sabitleme; “Yalnızca TR grupları” kısayolu. Düzen her cihazda ve profilde ayrı saklanır']],
   ['2.9.1','30 Aralık 2026',['Android TV (TCL) ve büyük yazı boyutu: üst menü iki satıra taşınca kategorilerin ve başlıkların üstüne binmiyor','Kumandayla yukarı çıkarken kartlar ve bölüm başlığı menünün arkasında kalmıyor']],
