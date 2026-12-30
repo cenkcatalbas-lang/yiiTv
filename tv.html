@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<script id="hotld">(function(){try{var BUILT='2.10',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
+<script id="hotld">(function(){try{var BUILT='2.10.1',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
 function nw(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y}return false}
 if(!nw(v,BUILT))return;if(localStorage.getItem('evtv:hotboot')==='1'){localStorage.removeItem(K);localStorage.removeItem('evtv:hotboot');return}
 document.write('<plaintext style="display:none">');var r=indexedDB.open('evtv-hot',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};
@@ -2827,7 +2827,7 @@ function load(text,src){
     const list=parse(text);
     if(!list.length){busy();status('Listede kanal bulunamadı. Dosyanın M3U biçiminde olduğunu kontrol edin.');res(false);return}
     channels=list;index();raw=text;heroC=null;view='tv';catKey='*';query='';$('#q').value='';
-    const saved=await idb.set('m3u',text);store.set('src',src||'');store.set('updAt',Date.now());try{localStorage.removeItem('evtv:m3u')}catch(e){}
+    const saved=await idb.set('m3u',text);store.set('src',src||'');store.set('updAt',Date.now());if(saved)store.set('savAt',Date.now());try{localStorage.removeItem('evtv:m3u')}catch(e){}
     busy();render();setTimeout(()=>loadRatings(true),1500);
     toast(saved?`${vis().length} içerik yüklendi`:'Liste kaydedilemedi; sayfayı yenileyince tekrar yüklemeniz gerekir.');
     res(true);
@@ -2845,14 +2845,14 @@ function refresh(manual){
   if(refreshing)return;refreshing=true;lastRef=Date.now();
   if(manual){status('Liste güncelleniyor…');busy('Liste güncelleniyor…')}
   fetch(src,{cache:'no-store'}).then(r=>{if(!r.ok)throw new Error(r.status);return r.text()}).then(async t=>{
-    store.set('updAt',Date.now());
-    if(t===raw){if(manual){busy();status();toast('Liste zaten güncel')}return}
+    if(t===raw){if(await idb.set('m3u',t)){store.set('updAt',Date.now());store.set('savAt',Date.now())}if(manual){busy();status();toast('Liste zaten güncel')}return}
     const list=parse(t);if(!list.length)throw new Error('boş');
     const sKey=openS&&openS.key;
     channels=list;raw=t;index();
     if(sKey)openS=series.find(x=>x.key===sKey)||null;
     if(heroC&&!heroC.isS)heroC=byUrl.get(heroC.url)||null;else if(heroC)heroC=openS;
-    await idb.set('m3u',t);
+    /* tarih ancak liste gerçekten kaydedildiyse yazılır; yoksa sonraki açılışta eski liste “güncel” sanılır */
+    if(await idb.set('m3u',t)){store.set('updAt',Date.now());store.set('savAt',Date.now())}
     busy();if($('#player').hidden)render();status();
     toast(`Liste güncellendi · ${vis().length} içerik`);whenIdle(()=>loadRatings(true),TVPERF?20000:0);xRefreshInfo();whenIdle(imdbJob,TVPERF?60000:15000);
   }).catch(()=>{busy();if(manual)status('Liste güncellenemedi; kayıtlı liste kullanılıyor. İnternet bağlantınızı ya da linkin geçerli olduğunu kontrol edin.')})
@@ -4347,7 +4347,7 @@ const acts={
     store.set('pin',n);$('#pOld').value=$('#pNew').value='';status('PIN değiştirildi.')},
   clear:()=>{const b=document.querySelector('[data-act="clear"]');
     if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Emin misiniz? Tekrar basın';return}
-    ['m3u','src','favs','recent','words','pin','posters','tvmaze','sort','autoupd','updAt','trcache','subauto','livetr','hlsbad','pos','zoom','ratings','season','tmdb','tmdbc','omdb','imdb','imdbt','imdbb','profiles','prof','imdbv','mascot','special','ntopic','xinfo','trch','startfull','grp','osuser','ospass','ostok','intro','tidb','autoskip'].forEach(k=>{try{localStorage.removeItem('evtv:'+k)}catch(e){}});idb.del('m3u');idb.del('ratings');ratings={f:{},s:{}};ratAt=0;
+    ['m3u','src','favs','recent','words','pin','posters','tvmaze','sort','autoupd','updAt','savAt','trcache','subauto','livetr','hlsbad','pos','zoom','ratings','season','tmdb','tmdbc','omdb','imdb','imdbt','imdbb','profiles','prof','imdbv','mascot','special','ntopic','xinfo','trch','startfull','grp','osuser','ospass','ostok','intro','tidb','autoskip'].forEach(k=>{try{localStorage.removeItem('evtv:'+k)}catch(e){}});idb.del('m3u');idb.del('ratings');ratings={f:{},s:{}};ratAt=0;
     channels=[];index();raw='';favs=new Set();recent=[];unlocked=false;heroC=null;b.dataset.sure='';b.textContent='Listeyi ve ayarları sil';closeLayer();render()},
   backS:()=>{const s=openS;openS=null;heroC=s;render();$(`[data-k="s${s&&s.id}"]`)?.focus()},
   grpEdit:()=>grpEdit(),matches:()=>openMatches(false),macRe:()=>openMatches(true),macDiag:()=>macDiag(),
@@ -4520,7 +4520,8 @@ function profList(){
   const el=$('#profList');if(!el)return;
   el.innerHTML=profiles().map(p=>`<div class="prow"><span class="pav sm" style="background:${PCOL[p.id%PCOL.length]}">${esc((p.name[0]||'?').toLocaleUpperCase('tr'))}</span><b>${esc(p.name)}</b>${p.kids?' <small>(çocuk)</small>':''}${p.id===curProf?' <small>· açık</small>':''}${p.id?`<button class="btn f" data-pdel="${p.id}" style="margin-left:auto">Sil</button>`:''}</div>`).join('');
 }
-const VERSION='2.10',CHANGES=[
+const VERSION='2.10.1',CHANGES=[
+  ['2.10.1','30 Aralık 2026',['Güncellenen liste kaydedilemediyse sonraki açılışta eski listenin saatlerce güncel sanılması düzeltildi']],
   ['2.10','30 Aralık 2026',['Kanal, film ve dizi gruplarını gizleme: “Grupları düzenle” ya da grubun üzerinde OK’a uzun basma (farede sağ tık)','Grupları yukarı/aşağı taşıma ve en üste sabitleme; “Yalnızca TR grupları” kısayolu. Düzen her cihazda ve profilde ayrı saklanır']],
   ['2.9.1','30 Aralık 2026',['Android TV (TCL) ve büyük yazı boyutu: üst menü iki satıra taşınca kategorilerin ve başlıkların üstüne binmiyor','Kumandayla yukarı çıkarken kartlar ve bölüm başlığı menünün arkasında kalmıyor']],
   ['2.9','19 Aralık 2026',['Maçlar: LiveSoccerTV eklendi — bulunduğunuz ülkenin kanalları ve yerel saat; sağlayıcı yayın akışıyla birleştirilir']],
@@ -4733,7 +4734,7 @@ const tick=()=>{$('#clock').textContent=new Date().toLocaleTimeString('tr-TR',{h
   render();
   /* açılış işleri: TV'de kumandayı bekletmesin diye kullanılmayan bir ana ertelenir */
   const REFH=TVPERF?6:1;   /* liste en fazla kaç saatte bir yenilensin */
-  if(raw&&store.get('autoupd',true)!==false&&Date.now()-(+store.get('updAt',0)||0)>REFH*3600e3)whenIdle(()=>refresh(false),TVPERF?45000:1500);
+  if(raw&&store.get('autoupd',true)!==false&&Date.now()-(+store.get('savAt',0)||0)>REFH*3600e3)whenIdle(()=>refresh(false),TVPERF?45000:1500);
   try{const r=await idb.get('ratings');if(r&&r.ratings){ratings=r.ratings;ratAt=r.ratAt||0;applyRatings();if(view!=='tv')render()}}catch(e){}
   whenIdle(()=>loadRatings(false),TVPERF?25000:4000);
   whenIdle(imdbJob,TVPERF?90000:20000);setTimeout(xRefreshInfo,6000);

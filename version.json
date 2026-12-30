@@ -1,8 +1,7 @@
 {
- "version": "2.10",
+ "version": "2.10.1",
  "minShell": "2.6",
  "notes": [
-  "Kanal, film ve dizi gruplarını gizleme: “Grupları düzenle” ya da grubun üzerinde OK’a uzun basma (farede sağ tık)",
-  "Grupları yukarı/aşağı taşıma ve en üste sabitleme; “Yalnızca TR grupları” kısayolu. Düzen her cihazda ve profilde ayrı saklanır"
+  "Güncellenen liste kaydedilemediyse sonraki açılışta eski listenin saatlerce güncel sanılması düzeltildi"
  ]
 }
