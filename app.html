@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<script id="hotld">(function(){try{var BUILT='2.9',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
+<script id="hotld">(function(){try{var BUILT='2.9.1',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
 function nw(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y}return false}
 if(!nw(v,BUILT))return;if(localStorage.getItem('evtv:hotboot')==='1'){localStorage.removeItem(K);localStorage.removeItem('evtv:hotboot');return}
 document.write('<plaintext style="display:none">');var r=indexedDB.open('evtv-hot',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};
@@ -199,6 +199,7 @@ header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:c
 html.tvperf .bulb{animation:none!important}html.tvperf #fx{image-rendering:auto;width:100vw;height:100vh}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:var(--sbg,none);will-change:transform}
 #macB{max-height:68vh;overflow:auto;margin-top:8px}.mrow{display:flex;gap:18px;padding:12px 6px;border-bottom:1px solid var(--line)}.mrow.live{background:#e5091412}.mt{flex:0 0 120px;font-size:1.3em;font-weight:800;font-variant-numeric:tabular-nums}.mt .lv{display:block;font-size:.55em;color:#fff;background:var(--acc);border-radius:6px;padding:2px 6px;margin-top:4px;width:max-content}.mi{flex:1;min-width:0}.mi b{font-size:1.15em}.mi small{display:block;color:var(--dim);margin:2px 0 6px}.mch{min-height:38px;padding:6px 12px;font-size:.95em}
+html{scroll-padding-top:var(--spt,0px)}.lay.has .side{top:var(--hh,76px)}html.hwrap header{position:relative}html.hwrap .lay.has .side{top:8px;max-height:calc((100vh - 16px) / var(--z,1))}
 #pctr,#ptools{display:none}
 #pmenu{position:absolute;z-index:6;min-width:240px;max-width:360px;max-height:55vh;overflow:auto;background:#141418f2;border:1px solid #fff2;border-radius:14px;padding:8px;box-shadow:0 12px 40px #000c}#pmenu[hidden]{display:none}#pmenu h5{margin:6px 10px 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#fff9}#pmenu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:#fff;font:inherit;font-size:16px;padding:10px 12px;border-radius:9px;cursor:pointer}#pmenu button:hover{background:#fff1}#pmenu button.on{font-weight:700}#pmenu i{width:18px;font-style:normal;color:var(--acc);text-align:center}#pmenu p{margin:4px 12px 8px;color:#fff9;font-size:14px}#ptools .pt.on{background:#fff;color:#111}
 html.mouse #pctr{display:flex;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);gap:clamp(24px,4.5vw,90px);align-items:center;z-index:4;transition:opacity .35s}
@@ -4451,7 +4452,8 @@ function profList(){
   const el=$('#profList');if(!el)return;
   el.innerHTML=profiles().map(p=>`<div class="prow"><span class="pav sm" style="background:${PCOL[p.id%PCOL.length]}">${esc((p.name[0]||'?').toLocaleUpperCase('tr'))}</span><b>${esc(p.name)}</b>${p.kids?' <small>(çocuk)</small>':''}${p.id===curProf?' <small>· açık</small>':''}${p.id?`<button class="btn f" data-pdel="${p.id}" style="margin-left:auto">Sil</button>`:''}</div>`).join('');
 }
-const VERSION='2.9',CHANGES=[
+const VERSION='2.9.1',CHANGES=[
+  ['2.9.1','30 Aralık 2026',['Android TV (TCL) ve büyük yazı boyutu: üst menü iki satıra taşınca kategorilerin ve başlıkların üstüne binmiyor','Kumandayla yukarı çıkarken kartlar ve bölüm başlığı menünün arkasında kalmıyor']],
   ['2.9','19 Aralık 2026',['Maçlar: LiveSoccerTV eklendi — bulunduğunuz ülkenin kanalları ve yerel saat; sağlayıcı yayın akışıyla birleştirilir']],
   ['2.8.4','19 Aralık 2026',['Maçlar “?” ekranı: taranan kanal sayısı, ülkelere göre yayın akışı durumu ve yabancı kanallardan örnek başlıklar']],
   ['2.8.3','19 Aralık 2026',['Maçlar: sağlayıcıyı yormayan yavaş tarama, aynı anda tek tarama; akış alınamazsa son program gösterilir']],
@@ -4554,6 +4556,11 @@ function fsSetup(){
 }
 function applyZoom(){const z=+store.get('zoom',AV()?1.3:1)||1;document.documentElement.style.setProperty('--z',z);document.querySelectorAll('[data-zoom]').forEach(b=>b.classList.toggle('on',+b.dataset.zoom===z))}
 applyZoom();
+/* üst menü tek satıra sığmıyorsa sabit durmaz, sayfayla kayar; sığıyorsa altındaki alan menü kadar boş bırakılır */
+function headFit(){const h=$('#app header');if(!h||!h.offsetHeight)return;const R=document.documentElement,z=+R.style.getPropertyValue('--z')||1;
+  const c=[...h.children].filter(x=>x.offsetHeight&&/^(tabs|clock)$/.test(x.id)),t=c[0],k=c[1],w=!!(t&&k&&(k.offsetTop>=t.offsetTop+t.offsetHeight-4||t.offsetHeight>80));
+  R.classList.toggle('hwrap',w);R.style.setProperty('--hh',h.offsetHeight+'px');R.style.setProperty('--spt',Math.round(((w?0:h.offsetHeight)+58)*z)+'px')}
+headFit();addEventListener('resize',headFit);if(window.ResizeObserver)new ResizeObserver(headFit).observe($('#app header'));
 /* ---------- mevsim temaları: arka plan ışıkları + yağan parçacıklar + yılbaşı ışık zinciri ---------- */
 const SEASONS={
   yilbasi:{name:'Yılbaşı',type:'snow',n:75,g1:'#1d3a8a',g2:'#7a1020',acc:'#e8423f',garland:'lights'},

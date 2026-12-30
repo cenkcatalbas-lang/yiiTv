@@ -1,7 +1,8 @@
 {
- "version": "2.9",
+ "version": "2.9.1",
  "minShell": "2.6",
  "notes": [
-  "Maçlar: LiveSoccerTV eklendi — bulunduğunuz ülkenin kanalları ve yerel saat; sağlayıcı yayın akışıyla birleştirilir"
+  "Android TV (TCL) ve büyük yazı boyutu: üst menü iki satıra taşınca kategorilerin ve başlıkların üstüne binmiyor",
+  "Kumandayla yukarı çıkarken kartlar ve bölüm başlığı menünün arkasında kalmıyor"
  ]
 }
