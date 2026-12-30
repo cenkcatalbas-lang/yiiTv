@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<script id="hotld">(function(){try{var BUILT='2.11',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
+<script id="hotld">(function(){try{var BUILT='2.12',K='evtv:hotv',v=localStorage.getItem(K);if(!v||!window.indexedDB)return;
 function nw(a,b){a=a.split('.');b=b.split('.');for(var i=0;i<Math.max(a.length,b.length);i++){var x=+a[i]||0,y=+b[i]||0;if(x!==y)return x>y}return false}
 if(!nw(v,BUILT))return;if(localStorage.getItem('evtv:hotboot')==='1'){localStorage.removeItem(K);localStorage.removeItem('evtv:hotboot');return}
 document.write('<plaintext style="display:none">');var r=indexedDB.open('evtv-hot',1);r.onupgradeneeded=function(){r.result.createObjectStore('f')};
@@ -52,6 +52,7 @@ header{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:c
   <nav id="tabs" style="display:flex;gap:6px;flex-wrap:wrap"></nav>
   <input id="q" class="f" type="search" placeholder="Kanal ara…" autocomplete="off">
   <button class="btn f" data-act="phone" title="Telefondan yaz">Telefondan yaz</button>
+  <button class="btn f" data-act="ai" id="aiBtn" hidden>✨ Sor</button>
   <button class="btn f" data-act="matches">⚽ Maçlar</button>
   <button class="btn f" data-act="pick">Ne izlesem?</button>
   <button class="btn f" data-act="prof" id="profBtn"><span class="av"></span><span class="pn"></span></button>
@@ -203,6 +204,7 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 html{scroll-padding-top:var(--spt,0px)}.lay.has .side{top:var(--hh,76px)}html.hwrap header{position:relative}html.hwrap .lay.has .side{top:8px;max-height:calc((100vh - 16px) / var(--z,1))}
 .gcol{display:flex;flex-direction:column;gap:8px;margin-top:14px}#grpP{border:1px solid var(--line);border-radius:10px;padding:6px}#grpP div{padding:6px 10px;border-radius:7px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#grpP small{display:inline-block;min-width:30px}#grpP .on{background:#ffffff1f;color:var(--ink);font-weight:700}.gp{font-style:normal;color:var(--acc);margin-right:4px}.gedit{font-size:14px}#grpB{display:flex;flex-direction:column}#grpB .cat{color:var(--ink)}#grpB .cat b{width:22px;color:var(--acc)}#grpB .off{color:var(--dim);opacity:.6}#grpB .off span{text-decoration:line-through}.cat{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 #remL{background:none;place-items:start end;padding:5vh 4vw;z-index:60}#remL .box{width:min(560px,92vw)}#remL .nxk{margin:0;color:var(--dim);font-size:.9em}#remL h3{margin:.2em 0 .3em}.rem.on{background:var(--acc);color:#fff}
+#aiB{display:flex;flex-direction:column;gap:4px}.air{color:var(--ink)}.air img{width:44px;height:64px;object-fit:cover;border-radius:6px;flex:none}.air span{white-space:normal}.air b{display:block;font-size:1.08em}.air i{font-style:normal;font-weight:400;color:var(--dim);font-size:.92em}
 #pctr,#ptools{display:none}
 #pmenu{position:absolute;z-index:6;min-width:240px;max-width:360px;max-height:55vh;overflow:auto;background:#141418f2;border:1px solid #fff2;border-radius:14px;padding:8px;box-shadow:0 12px 40px #000c}#pmenu[hidden]{display:none}#pmenu h5{margin:6px 10px 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#fff9}#pmenu button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:#fff;font:inherit;font-size:16px;padding:10px 12px;border-radius:9px;cursor:pointer}#pmenu button:hover{background:#fff1}#pmenu button.on{font-weight:700}#pmenu i{width:18px;font-style:normal;color:var(--acc);text-align:center}#pmenu p{margin:4px 12px 8px;color:#fff9;font-size:14px}#ptools .pt.on{background:#fff;color:#111}
 html.mouse #pctr{display:flex;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);gap:clamp(24px,4.5vw,90px);align-items:center;z-index:4;transition:opacity .35s}
@@ -297,6 +299,10 @@ textarea.fld{min-height:110px;font-family:ui-monospace,Consolas,monospace;font-s
   <p class="note">Giriş yapmadan günde 5, ücretsiz hesapla günde 20 altyazı indirilebilir. Bilgiler sadece bu cihazda saklanır.</p>
   <div class="hrow"><input class="fld f" id="osu" autocomplete="off" spellcheck="false" placeholder="OpenSubtitles kullanıcı adı" style="flex:1 1 200px"><input class="fld f" id="osp" type="password" autocomplete="off" placeholder="Şifre" style="flex:1 1 160px"><button class="btn f" data-act="osSave">Giriş yap</button><button class="btn f" data-act="osOut">Çıkış</button></div>
   <p class="note" id="osSt"></p></div>
+  <h4>Yapay zeka (Groq, isteğe bağlı)</h4>
+  <p class="note">console.groq.com’dan kendi ücretsiz anahtarınızı alıp girin (“gsk_” ile başlar). Anahtar yalnızca bu cihazda saklanır; TV’de “Telefondan yaz” ile de gönderebilirsiniz.</p>
+  <div class="hrow"><input class="fld f" id="groqk" autocomplete="off" spellcheck="false" placeholder="Groq API anahtarı" style="flex:1 1 260px"><button class="btn acc f" data-act="saveGroq">Kaydet ve dene</button><button class="btn f" data-act="delGroq">Sil</button></div>
+  <p class="note" id="groqS"></p>
   <h4>Dizi afişleri</h4>
   <label class="chk"><input type="checkbox" id="tvm" class="f"> Afişi olmayan diziler için internetten (TVmaze) afiş bul</label>
   <p class="note">Sadece dizi adları TVmaze’e gönderilir; hesap ya da anahtar gerekmez. Gizli kategorilerdeki diziler için arama yapılmaz.</p>
@@ -327,6 +333,7 @@ textarea.fld{min-height:110px;font-family:ui-monospace,Consolas,monospace;font-s
 <div class="layer" id="grpL"><div class="box" style="width:min(560px,94vw)"><h3 id="grpH"></h3><div id="grpP"></div><div class="gcol"><button class="btn f" data-gact="up">▲ Yukarı taşı</button><button class="btn f" data-gact="down">▼ Aşağı taşı</button><button class="btn f" data-gact="pin">En üste sabitle</button><button class="btn f" data-gact="hide">Gizle</button><button class="btn pri f" data-act="close">Tamam</button></div></div></div>
 <div class="layer" id="grpM"><div class="box" style="width:min(900px,96vw)"><h3>Grupları düzenle</h3><div class="hrow"><button class="btn f" data-gbulk="tr">Yalnızca TR grupları</button><button class="btn f" data-gbulk="all">Hepsini göster</button><button class="btn f" data-gbulk="order">Sıralamayı sıfırla</button><button class="btn pri f" data-act="close">Tamam</button></div><p class="note" id="grpS"></p><div id="grpB"></div><p class="note">Taşımak ya da en üste sabitlemek için sol listede grubun üzerinde OK’a uzun basın (farede sağ tık).</p></div></div>
 <div class="layer" id="remL"><div class="box"><p class="nxk">⚽ Maç hatırlatması</p><h3 id="remH"></h3><p class="note" id="remP"></p><div class="hrow" id="remC"></div></div></div>
+<div class="layer" id="aiL"><div class="box" style="width:min(980px,96vw)"><h3>✨ Yapay zekaya sor</h3><div class="hrow"><input class="fld f" id="aiQ" type="text" maxlength="400" autocomplete="off" placeholder="Örn: sonu şaşırtan kısa bir gerilim · adada tek kalan adamın filmi" style="flex:1 1 320px"><button class="btn acc f" data-act="aiGo">Sor</button><button class="btn f" data-act="aiPhone">Telefondan yaz</button><button class="btn f" data-act="close">Kapat</button></div><p id="aiS" style="font-weight:600;margin:12px 0 4px"></p><p id="aiN" class="note"></p><div id="aiB"></div><div class="hrow" style="margin-top:10px"><button class="btn f" data-act="aiMore" id="aiMore" hidden>Daha fazla öner</button></div><p class="note" style="font-size:12px">Yalnızca yazdığınız soru Groq’a gönderilir; listeniz, giriş bilgileriniz ve izledikleriniz gönderilmez. Yapay zeka yanılabilir.</p></div></div>
 <div class="layer" id="resL"><div class="box" style="width:min(560px,100%);text-align:center"><h3 id="resT"></h3><p class="note" id="resN"></p><div class="hrow" style="justify-content:center;margin-top:18px" id="resB"></div></div></div>
 <div class="layer" id="profL"><div class="box" style="width:min(980px,100%);text-align:center"><h3 style="font-size:34px;margin-bottom:22px">Kim izliyor?</h3><div id="profG"></div><p class="note" style="margin-top:18px">Profil eklemek ya da silmek için: Ayarlar → Profiller</p></div></div>
 <div class="layer" id="trL"><div class="box trbox"><p id="trT" class="note" style="margin:0 0 10px"></p><div id="trF"></div><div class="hrow" style="margin-top:14px"><button class="btn pri f" data-act="close" id="trC">Kapat</button><button class="btn f" id="trY" data-url="">YouTube’da aç</button></div></div></div>
@@ -3306,6 +3313,61 @@ async function actorSearch(id,name){
   openS=null;query='';$('#q').value='';render();window.scrollTo({top:0});$('#rows .card')?.focus();
   if(!out.size)toast(`${name} için listenizde içerik bulunamadı`);
 }
+/* ---------- Yapay zekaya sor (Groq; herkes kendi ücretsiz anahtarını girer, anahtar yalnızca bu cihazda durur) ----------
+   Yapay zekaya yalnızca yazılan soru gider; liste, giriş bilgileri ve izleme geçmişi gönderilmez. Gelen adlar listede burada aranır. */
+const GROQ='https://api.groq.com/openai/v1',AIM='openai/gpt-oss-120b';
+const aiKey=()=>String(store.get('groq','')||'').trim();
+const aiOn=()=>!!aiKey()&&!kidsMode();
+const AIS={type:'object',additionalProperties:false,required:['cevap','sonuclar'],properties:{cevap:{type:'string'},sonuclar:{type:'array',items:{type:'object',additionalProperties:false,required:['orijinal','turkce','yil','tur','neden'],properties:{orijinal:{type:'string'},turkce:{type:'string'},yil:{type:'integer'},tur:{type:'string',enum:['film','dizi']},neden:{type:'string'}}}}}};
+let aiBusy=false,aiQ='',aiSeen=[],aiHits=[],aiNote='',aiMiss=[],aiPhone=false;
+function aiBtn(){const b=$('#aiBtn');if(b)b.hidden=!aiOn()}
+function aiStat(){const el=$('#groqS');if(el)el.textContent=aiKey()?'Durum: anahtar kayıtlı ✓ (üstte “Sor” düğmesi görünür)':'Durum: anahtar yok (yapay zeka kapalı)';aiBtn()}
+async function aiSave(k){
+  k=String(k||'').trim();if(!k)return 'Önce anahtarı yazın.';if(!/^gsk_\w{20,}$/.test(k))return 'Bu bir Groq anahtarına benzemiyor. Anahtar “gsk_” ile başlar.';
+  try{const q=await fetchT2(GROQ+'/models',{headers:{Authorization:'Bearer '+k}},15000);if(q.status===401)return 'Anahtar geçersiz. groq.com’dan yeniden kopyalayın.';if(!q.ok&&q.status!==429)return 'Groq cevap vermedi ('+q.status+'). Biraz sonra tekrar deneyin.'}
+  catch(e){return 'Groq’a ulaşılamadı. İnternet bağlantısını kontrol edin.'}
+  store.set('groq',k);aiStat();return ''}
+function fetchT2(u,o,ms){const c=window.AbortController?new AbortController():null,t=setTimeout(()=>{try{c&&c.abort()}catch(e){}},ms);return fetch(u,{...o,signal:c?c.signal:undefined}).finally(()=>clearTimeout(t))}
+function openAi(){if(!aiOn()){toast('Önce Ayarlar’dan Groq anahtarı ekleyin');return}openLayer('#aiL');aiDraw()}
+function aiMsg(m){const e=$('#aiS');if(e)e.textContent=m||''}
+async function aiAsk(q,more){
+  q=String(q||'').trim().slice(0,400);if(!q){aiMsg('Ne aradığınızı yazın.');return}
+  if(aiBusy||!aiOn())return;aiBusy=true;$('#aiQ').value=q;
+  if(!more){aiQ=q;aiSeen=[];aiHits=[];aiMiss=[];aiNote=''}
+  aiDraw();aiMsg('Düşünüyor…');
+  const sys=`Sen bir film ve dizi danışmanısın. Kullanıcı ya bir öneri ister ya da adını hatırlayamadığı bir yapımı tarif eder. Yalnızca gerçekten var olan yapımları ver, uydurma; emin değilsen yazma.
+Tarif edilen tek bir yapımsa en olası olanı ilk sıraya koy, en fazla 5 aday ver. Öneri isteniyorsa isteğe en uygun 25 yapım ver; iyi bilinenlere öncelik ver, süre, yıl, tür gibi koşullara uy.
+cevap: Türkçe, en fazla 2 kısa cümle. orijinal: özgün adı (Latin harfleriyle). turkce: Türkiye'de gösterildiği ad, bilmiyorsan özgün ad. yil: ilk yayın yılı. neden: Türkçe, en fazla 10 kelime, sürprizi bozma.
+Konu film ya da dizi değilse sonuclar boş olsun ve cevapta yalnızca film/dizi konusunda yardımcı olabileceğini söyle. Bugün: ${new Date().toISOString().slice(0,10)}.`;
+  try{
+    const res=await fetchT2(GROQ+'/chat/completions',{method:'POST',headers:{Authorization:'Bearer '+aiKey(),'Content-Type':'application/json'},body:JSON.stringify({model:AIM,temperature:.6,reasoning_effort:'low',max_completion_tokens:4500,
+      messages:[{role:'system',content:sys},{role:'user',content:q+(more&&aiSeen.length?`\n\nŞunları tekrar verme: ${aiSeen.slice(-60).join('; ')}`:'')}],
+      response_format:{type:'json_schema',json_schema:{name:'oneriler',strict:true,schema:AIS}}})},45000);
+    if(!res.ok){let m='';try{m=((await res.json()).error||{}).message||''}catch(e){}
+      const day=/per day|\bRPD\b|\bTPD\b/i.test(m);
+      throw new Error(res.status===401?'Anahtar geçersiz ya da silinmiş. Ayarlar’dan yenileyin.':res.status===429?(day?'Bugünkü ücretsiz hakkınız doldu. Yarın tekrar deneyin.':'Çok sık soruldu. 1 dakika sonra tekrar deneyin.'):res.status===404||/decommission|does not exist/i.test(m)?'Kullanılan yapay zeka modeli kaldırılmış. Programın güncellenmesi gerekiyor.':`Yapay zeka cevap vermedi (${res.status}). Tekrar deneyin.`)}
+    const j=await res.json();let o;try{o=JSON.parse(j.choices[0].message.content)}catch(e){throw new Error('Cevap yarım geldi. Tekrar deneyin.')}
+    aiNote=String(o.cevap||'');
+    const used=new Set(aiHits.map(h=>h.x));let nw=0;
+    for(const it of (Array.isArray(o.sonuclar)?o.sonuclar:[]).slice(0,40)){
+      const tv=it.tur==='dizi',d=it.yil>1880?it.yil+'-01-01':'';aiSeen.push(it.orijinal);
+      const find=v=>inList({title:it.orijinal,original_title:it.turkce,release_date:d},v).filter(h=>!h.adult).sort((a,b)=>trRoot(a)-trRoot(b))[0];
+      const x=find(tv)||find(!tv);
+      if(x){if(!used.has(x)){used.add(x);aiHits.push({x,why:it.neden});nw++}}else if(aiMiss.length<30)aiMiss.push(it)}
+    aiBusy=false;aiDraw();aiMsg(aiHits.length?`Listenizde ${aiHits.length} tane bulundu`:aiMiss.length?'Önerilenler listenizde yok':'');
+    setTimeout(()=>{if($('#aiL').classList.contains('open'))($(`#aiB [data-ai="${more&&nw?aiHits.length-nw:0}"]`)||$('#aiMore:not([hidden])')||$('#aiQ'))?.focus()},40);
+  }catch(e){aiBusy=false;aiDraw();aiMsg(e.name==='AbortError'?'Cevap çok uzun sürdü. Tekrar deneyin.':/fetch|network/i.test(e.message)?'Yapay zekaya ulaşılamadı. İnternet bağlantısını kontrol edin.':e.message)}
+}
+function aiDraw(){
+  $('#aiN').textContent=aiNote;
+  $('#aiB').innerHTML=aiHits.map((h,i)=>`<button class="cat f air" data-ai="${i}">${h.x.logo?`<img src="${esc(h.x.logo)}" alt="" loading="lazy" onerror="this.remove()">`:''}<span><b>${esc(cleanTitle(h.x.name))}</b><i>${h.x.isS?'Dizi':'Film'}${imdbOf(h.x)?' · IMDb '+imdbOf(h.x).toFixed(1):''} · ${esc(h.why)}</i></span></button>`).join('')
+    +(aiMiss.length?`<p class="note"><b>Listenizde olmayanlar:</b> ${aiMiss.slice(0,8).map(m=>esc(m.turkce||m.orijinal)+(m.yil?' ('+(+m.yil)+')':'')).join(', ')}</p>`:'');
+  $('#aiMore').hidden=!(aiQ&&!aiBusy&&(aiHits.length||aiMiss.length));
+}
+function aiPick(i){const h=aiHits[i];if(!h||!ok(h.x))return;const x=h.x;closeLayer();
+  if(x.isS){query='';$('#q').value='';openSeries(x);return}
+  if(view!==x.kind){view=x.kind;catKey='*'}query='';$('#q').value='';openS=null;actorView=null;heroC=x;render();hero(x);
+  window.scrollTo({top:0});setTimeout(()=>$('#hero [data-act="playHero"]')?.focus(),80)}
 /* ---------- ne izlesem? ---------- */
 const GEN=[
   {k:'aksiyon',t:'Aksiyon',ids:[28,10759],re:/aksiyon|action/i},
@@ -3369,7 +3431,10 @@ async function phonePoll(){
   phoneT=setTimeout(phonePoll,2500);
 }
 function phoneGot(t){
-  if(!t)return;phoneMsg=t;
+  if(!t)return;
+  if(/^gsk_\w{20,}$/.test(t)){$('#qrS').textContent='Anahtar deneniyor…';aiSave(t).then(e=>{if(e){$('#qrS').textContent=e;return}closeLayer();toast('Yapay zeka anahtarı kaydedildi. Üstteki “Sor” düğmesini kullanabilirsiniz')});return}
+  if(aiPhone&&aiOn()&&!/^https?:/i.test(t)){aiPhone=false;closeLayer();openAi();aiAsk(t);return}
+  phoneMsg=t;
   if(/^https?:\/\/\S+$/i.test(t)){$('#qrS').textContent='Telefondan bir link geldi:';
     $('#qrA').innerHTML=`<p class="note" style="word-break:break-all">${esc(t.replace(/(password=)[^&]+/i,'$1•••'))}</p><div class="hrow" style="justify-content:center"><button class="btn acc f" data-qa="m3u">Kanal listesi olarak yükle</button><button class="btn f" data-qa="no">Vazgeç</button></div>`;
     setTimeout(()=>$('#qrA [data-qa="m3u"]')?.focus(),30)}
@@ -4380,7 +4445,7 @@ const acts={
   scDesk:async()=>{const ok=DESK&&DESK.shortcut&&await DESK.shortcut('desktop');status(ok?'Masaüstüne YiiTv kısayolu oluşturuldu.':'Kısayol oluşturulamadı.')},
   scStart:async()=>{const ok=DESK&&DESK.shortcut&&await DESK.shortcut('start');status(ok?'YiiTv Başlat menüsüne eklendi.':'Başlat menüsüne eklenemedi.')},
   xstart:()=>{acts.settings();setTimeout(()=>{$('#xs').scrollIntoView({block:'center'});$('#xs').focus()},80)},
-  settings:()=>{status();osStat();updDraw();fsSetup();xFill();versionList();profList();tmdbStat();omdbStat();applyZoom();$('#subauto').checked=store.get('subauto',true)!==false;$('#autoupd').checked=store.get('autoupd',true)!==false;$('#tvm').checked=store.get('tvmaze',true)!==false;$('#words').value=store.get('words','');const s=store.get('src','');$('#url').value=s.startsWith('http')&&!/[?&]password=/i.test(s)?s:'';openLayer('#setL')},
+  settings:()=>{status();osStat();updDraw();fsSetup();xFill();versionList();profList();tmdbStat();omdbStat();aiStat();applyZoom();$('#subauto').checked=store.get('subauto',true)!==false;$('#autoupd').checked=store.get('autoupd',true)!==false;$('#tvm').checked=store.get('tvmaze',true)!==false;$('#words').value=store.get('words','');const s=store.get('src','');$('#url').value=s.startsWith('http')&&!/[?&]password=/i.test(s)?s:'';openLayer('#setL')},
   close:()=>closeLayer(),
   lock:()=>{if(kidsMode())return;if(unlocked){unlocked=false;heroC=null;render();toast('Gizli içerik kilitlendi')}else{pinBuf='';dots();$('#pinMsg').textContent="4 haneli PIN'i girin";openLayer('#pinL')}},
   demo:()=>load(DEMO,'demo').then(r=>{if(r)closeLayer()}),
@@ -4408,12 +4473,12 @@ const acts={
     store.set('pin',n);$('#pOld').value=$('#pNew').value='';status('PIN değiştirildi.')},
   clear:()=>{const b=document.querySelector('[data-act="clear"]');
     if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Emin misiniz? Tekrar basın';return}
-    ['m3u','src','favs','recent','words','pin','posters','tvmaze','sort','autoupd','updAt','savAt','trcache','subauto','livetr','hlsbad','pos','zoom','ratings','season','tmdb','tmdbc','omdb','imdb','imdbt','imdbb','profiles','prof','imdbv','mascot','special','ntopic','xinfo','trch','startfull','grp','macrem','osuser','ospass','ostok','intro','tidb','autoskip'].forEach(k=>{try{localStorage.removeItem('evtv:'+k)}catch(e){}});idb.del('m3u');idb.del('ratings');ratings={f:{},s:{}};ratAt=0;
+    ['m3u','src','favs','recent','words','pin','posters','tvmaze','sort','autoupd','updAt','savAt','trcache','subauto','livetr','hlsbad','pos','zoom','ratings','season','tmdb','tmdbc','omdb','imdb','imdbt','imdbb','profiles','prof','imdbv','mascot','special','ntopic','xinfo','trch','startfull','grp','macrem','groq','osuser','ospass','ostok','intro','tidb','autoskip'].forEach(k=>{try{localStorage.removeItem('evtv:'+k)}catch(e){}});idb.del('m3u');idb.del('ratings');ratings={f:{},s:{}};ratAt=0;
     channels=[];index();raw='';favs=new Set();recent=[];unlocked=false;heroC=null;b.dataset.sure='';b.textContent='Listeyi ve ayarları sil';closeLayer();render()},
   backS:()=>{const s=openS;openS=null;heroC=s;render();$(`[data-k="s${s&&s.id}"]`)?.focus()},
   similar:()=>similar(heroC),grpEdit:()=>grpEdit(),matches:()=>openMatches(false),macRe:()=>openMatches(true),macDiag:()=>macDiag(),
   macTz:()=>{const v=((+store.get('losoff',0)||0)+1+4)%9-4;store.set('losoff',v);if(losData)for(const x of losData)x.when=losWhen(x);macDraw();toast('Saat düzeltmesi: '+(v>0?'+':'')+v+' saat')},
-  playHero:()=>play(heroC),trailer:()=>trailer(heroC),pick:()=>openPick(),again:()=>lastPick&&pick(lastPick.kind,lastPick.genre),phone:()=>openPhone(),favHero:()=>{toggleFav(heroC);hero(heroC)}
+  playHero:()=>play(heroC),trailer:()=>trailer(heroC),pick:()=>openPick(),again:()=>lastPick&&pick(lastPick.kind,lastPick.genre),phone:()=>{aiPhone=false;openPhone()},ai:()=>openAi(),aiGo:()=>aiAsk($('#aiQ').value),aiMore:()=>aiAsk(aiQ,true),aiPhone:()=>{closeLayer();openPhone();aiPhone=true},saveGroq:async()=>{status('Anahtar deneniyor…');const e=await aiSave($('#groqk').value);if(!e)$('#groqk').value='';status(e||'Anahtar kaydedildi ve çalışıyor. Üstteki “Sor” düğmesini kullanabilirsiniz.')},delGroq:()=>{store.set('groq','');aiStat();status('Yapay zeka anahtarı silindi.')},favHero:()=>{toggleFav(heroC);hero(heroC)}
 };
 document.addEventListener('click',e=>{
   if(e.target.closest('#copyU')){navigator.clipboard?.writeText(curUrl).then(()=>toast('Link kopyalandı'),()=>toast('Kopyalanamadı'));return}
@@ -4450,6 +4515,7 @@ document.addEventListener('click',e=>{
   const sb=e.target.closest('[data-sub]');if(sb){if(+sb.dataset.sub>=0)stopExt();setSub(+sb.dataset.sub);openTracks();$(`[data-sub="${sb.dataset.sub}"]`)?.focus();return}
   const ad=e.target.closest('[data-aud]');if(ad){setAud(+ad.dataset.aud);setTimeout(()=>{openTracks();$(`[data-aud="${ad.dataset.aud}"]`)?.focus()},400);return}
   const p=e.target.closest('[data-pin]');if(p){pinKey(p.dataset.pin);return}
+  const ai=e.target.closest('[data-ai]');if(ai){aiPick(+ai.dataset.ai);return}
   const ga=e.target.closest('[data-gact]');if(ga){grpAct(ga.dataset.gact);return}
   const gb=e.target.closest('[data-gbulk]');if(gb){grpBulk(gb.dataset.gbulk);return}
   const gt=e.target.closest('[data-gt]');if(gt){grpToggle(+gt.dataset.gt,gt);return}
@@ -4469,6 +4535,7 @@ $('#fallOn')?.addEventListener('change',e=>{store.set('fxfall',e.target.checked)
 $('#subauto').addEventListener('change',e=>store.set('subauto',e.target.checked));
 $('#autoupd').addEventListener('change',e=>store.set('autoupd',e.target.checked));
 $('#tvm').addEventListener('change',e=>{store.set('tvmaze',e.target.checked);if(!e.target.checked){for(const k in posterCache)delete posterCache[k];store.set('posters',{})}if(raw){channels=parse(raw);index()}render()});
+$('#aiQ').addEventListener('keydown',e=>{if((e.keyCode===13||e.keyCode===65376)&&!e.target.readOnly){e.preventDefault();e.stopPropagation();e.target.blur();aiAsk(e.target.value)}});
 $('#q').addEventListener('input',e=>{clearTimeout(qT);qT=setTimeout(()=>{const nq=e.target.value.trim();if(nq!==query){openS=null;actorView=null}query=nq;render()},300)});
 $('#file').addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(!f)return;busy('Dosya okunuyor…');f.text().then(t=>load(t,f.name)).then(r=>{if(r)closeLayer()}).catch(()=>{busy();status('Dosya okunamadı.')})});
 
@@ -4480,11 +4547,11 @@ function nav(dir){
   if(cur&&cur.closest&&cur.closest('#grid')&&dir==='D')fill();
   const sb=TVPERF?'auto':'smooth';
   /* hızlı yollar: kategori listesinde aşağı/yukarı ve satır içinde sağa/sola bütün ekranı taramadan komşuya geç (TV'de bekleme olmasın) */
-  if(cur&&cur.classList&&cur.classList.contains('cat')&&(dir==='U'||dir==='D')&&(!$('.layer.open')||cur.closest('#grpB'))){
+  if(cur&&cur.classList&&cur.classList.contains('cat')&&(dir==='U'||dir==='D')&&(!$('.layer.open')||cur.closest('#grpB,#aiB'))){
     let n=dir==='D'?cur.nextElementSibling:cur.previousElementSibling;
     while(n&&!(n.classList&&n.classList.contains('cat')))n=dir==='D'?n.nextElementSibling:n.previousElementSibling;
     if(n){n.focus({preventScroll:true});n.scrollIntoView({block:'nearest',behavior:sb});return}
-    if(dir==='D')return;
+    if(dir==='D'&&!cur.closest('#aiB'))return;
   }
   if(tr&&(dir==='L'||dir==='R')){
     const n=dir==='R'?cur.nextElementSibling:cur.previousElementSibling;
@@ -4567,7 +4634,7 @@ try{if(window.tizen&&tizen.tvinputdevice)['ChannelUp','ChannelDown','ColorF2Yell
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&store.get('autoupd',true)!==false&&Date.now()-lastRef>(TVPERF?6*3600e3:30*60000))whenIdle(()=>refresh(false),TVPERF?20000:1000);if($('#player').hidden)return;if(document.hidden){savePos();stopVid()}else if(plist[pi])start(plist[pi])});
 function omdbStat(){const el=$('#omdbS');if(el)el.textContent=!omdbOwn()&&omdbKey()?'Durum: uygulamanın içindeki anahtar kullanılıyor ✓':omdbKey()?'Durum: anahtar kayıtlı ✓':'Durum: anahtar yok (IMDb puanı gösterilmiyor)'}
 function tmdbStat(){const el=$('#tmdbS');if(el)el.textContent=!tmdbOwn()&&tmdbKey()?'Durum: uygulamanın içindeki anahtar kullanılıyor ✓ (isterseniz kendi anahtarınızı girebilirsiniz)':tmdbKey()?'Durum: anahtar kayıtlı ✓ (afiş ve Türkçe bilgiler TMDB’den geliyor)':'Durum: anahtar yok (afişler TVmaze’den, bilgiler sağlayıcıdan ve Vikipedi’den geliyor)'}
-function profBtn(){const p=curP(),b=$('#profBtn');if(b){const a=b.querySelector('.av');a.textContent=(p.name[0]||'?').toLocaleUpperCase('tr');a.style.background=PCOL[p.id%PCOL.length];b.querySelector('.pn').textContent=p.name}const lb=$('#lockBtn');if(lb)lb.hidden=kidsMode()}
+function profBtn(){const p=curP(),b=$('#profBtn');if(b){const a=b.querySelector('.av');a.textContent=(p.name[0]||'?').toLocaleUpperCase('tr');a.style.background=PCOL[p.id%PCOL.length];b.querySelector('.pn').textContent=p.name}const lb=$('#lockBtn');if(lb)lb.hidden=kidsMode();aiBtn()}
 function openProfiles(){
   const ps=profiles();
   $('#profG').innerHTML=ps.map(p=>`<button class="pcard f${p.id===curProf?' on':''}" data-prof="${p.id}"><span class="pav" style="background:${PCOL[p.id%PCOL.length]}">${esc((p.name[0]||'?').toLocaleUpperCase('tr'))}</span><span class="pnm">${esc(p.name)}</span>${p.kids?'<small>Çocuk</small>':''}</button>`).join('');
@@ -4583,7 +4650,8 @@ function profList(){
   const el=$('#profList');if(!el)return;
   el.innerHTML=profiles().map(p=>`<div class="prow"><span class="pav sm" style="background:${PCOL[p.id%PCOL.length]}">${esc((p.name[0]||'?').toLocaleUpperCase('tr'))}</span><b>${esc(p.name)}</b>${p.kids?' <small>(çocuk)</small>':''}${p.id===curProf?' <small>· açık</small>':''}${p.id?`<button class="btn f" data-pdel="${p.id}" style="margin-left:auto">Sil</button>`:''}</div>`).join('');
 }
-const VERSION='2.11',CHANGES=[
+const VERSION='2.12',CHANGES=[
+  ['2.12','30 Aralık 2026',['Yapay zekaya sor: ne izlemek istediğinizi ya da adını hatırlayamadığınız filmi yazın, listenizde olanları bulsun (Ayarlar’dan ücretsiz Groq anahtarı girilince açılır; çocuk profilinde kapalı)']],
   ['2.11','30 Aralık 2026',['Son kanala dön: canlı yayında kumandada sol ok (◀), farede “Son kanal” düğmesi','Maç hatırlatması: Maçlar’da “⏰ Hatırlat”; maçtan 5 dakika önce ekranda uyarı ve kanala geçme düğmesi (uygulama açıkken)','Film ve dizilerde “Benzerleri” düğmesi: listenizde bulunan benzer içerikler']],
   ['2.10.2','30 Aralık 2026',['“Son eklenenler” artık sağlayıcının verdiği gerçek eklenme tarihine göre sıralanır (filmler ve diziler); tarih yoksa eskisi gibi yayın numarasına göre']],
   ['2.10.1','30 Aralık 2026',['Güncellenen liste kaydedilemediyse sonraki açılışta eski listenin saatlerce güncel sanılması düzeltildi']],

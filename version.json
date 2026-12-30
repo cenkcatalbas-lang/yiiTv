@@ -1,9 +1,7 @@
 {
- "version": "2.11",
+ "version": "2.12",
  "minShell": "2.6",
  "notes": [
-  "Son kanala dön: canlı yayında kumandada sol ok (◀), farede “Son kanal” düğmesi",
-  "Maç hatırlatması: Maçlar’da “⏰ Hatırlat”; maçtan 5 dakika önce ekranda uyarı ve kanala geçme düğmesi (uygulama açıkken)",
-  "Film ve dizilerde “Benzerleri” düğmesi: listenizde bulunan benzer içerikler"
+  "Yapay zekaya sor: ne izlemek istediğinizi ya da adını hatırlayamadığınız filmi yazın, listenizde olanları bulsun (Ayarlar’dan ücretsiz Groq anahtarı girilince açılır; çocuk profilinde kapalı)"
  ]
 }
